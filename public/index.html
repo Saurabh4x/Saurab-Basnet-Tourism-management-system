@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TourismHub — Your Journey Starts Here</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50:'#FFF8F0', 100:'#FFEDD5', 200:'#FED7AA', 400:'#FB923C', 500:'#F97316', 600:'#EA580C', 700:'#C2410C' },
+                        slate: { 850:'#162032', 900:'#0C1222', 950:'#070B14' }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        body: ['"DM Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #070B14; color: #E2E8F0; overflow-x: hidden; }
+
+        /* Animated gradient orbs */
+        .orb {
+            position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.25;
+            animation: orbFloat 12s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 600px; height: 600px; background: #F97316; top: -200px; left: -100px; animation-delay: 0s; }
+        .orb-2 { width: 500px; height: 500px; background: #0EA5E9; top: 100px; right: -150px; animation-delay: -4s; }
+        .orb-3 { width: 400px; height: 400px; background: #8B5CF6; bottom: -100px; left: 30%; animation-delay: -8s; }
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, -30px) scale(1.1); }
+            100% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* Noise texture overlay */
+        .noise::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* Glass card */
+        .glass {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .glass-light {
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Card hover lift */
+        .card-lift {
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .card-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+        }
+
+        /* Image zoom on hover */
+        .img-zoom { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+        .group:hover .img-zoom { transform: scale(1.08); }
+
+        /* Shimmer button */
+        .btn-shimmer {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, #F97316, #EA580C);
+            transition: all 0.3s ease;
+        }
+        .btn-shimmer::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        .btn-shimmer:hover { transform: scale(1.03); box-shadow: 0 10px 40px -10px rgba(249,115,22,0.5); }
+
+        /* Ghost button */
+        .btn-ghost {
+            border: 1px solid rgba(255,255,255,0.2); background: transparent;
+            transition: all 0.3s ease;
+        }
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0; transform: translateY(40px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0C1222; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+        /* Badge pulse */
+        .pulse-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: #22C55E;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:0.5; transform:scale(1.5); } }
+
+        /* Input focus ring */
+        input:focus { outline: none; box-shadow: 0 0 0 2px rgba(249,115,22,0.4); }
+
+        /* Stat counter animation */
+        .stat-num { font-variant-numeric: tabular-nums; }
+
+        /* Feature icon container */
+        .feature-icon {
+            width: 56px; height: 56px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(249,115,22,0.05));
+            border: 1px solid rgba(249,115,22,0.15);
+            color: #FB923C;
+            transition: all 0.3s ease;
+        }
+        .group:hover .feature-icon {
+            background: linear-gradient(135deg, rgba(249,115,22,0.3), rgba(249,115,22,0.1));
+            border-color: rgba(249,115,22,0.3);
+            transform: scale(1.1);
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute; width: 3px; height: 3px; border-radius: 50%;
+            background: rgba(249,115,22,0.4); pointer-events: none;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translateY(0) scale(0); }
+            10% { opacity: 1; transform: scale(1); }
+            90% { opacity: 0.5; }
+            100% { opacity: 0; transform: translateY(-400px) scale(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb, .particle, .btn-shimmer::after, .pulse-dot { animation: none !important; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .card-lift:hover { transform: none; }
+            .img-zoom { transition: none; }
+        }
+    </style>
+</head>
+<body class="noise">
+    <!-- Background Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-500" id="site-header">
+        <div class="mx-auto max-w-7xl px-6 py-4">
+            <nav class="glass-light rounded-2xl px-6 py-3 flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <i class="fas fa-compass text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold font-display text-white">Tourism<span class="text-brand-400">Hub</span></span>
+                </a>
+                <div id="nav-links" class="flex items-center gap-3"></div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section id="hero-section" class="hidden relative min-h-screen flex items-center justify-center pt-24 pb-20">
+        <!-- Floating particles container -->
+        <div id="particles-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <div class="relative z-10 container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center mb-12">
+                <div class="inline-flex items-center gap-2 glass rounded-full px-5 py-2 mb-8 text-sm text-brand-300">
+                    <div class="pulse-dot"></div>
+                    <span>Live availability across 500+ destinations</span>
+                </div>
+                <h1 class="font-display text-5xl sm:text-6xl lg:text-8xl font-900 text-white leading-[0.95] mb-6 tracking-tight">
+                    Discover the<br>
+                    <span class="bg-gradient-to-r from-brand-400 via-amber-400 to-brand-500 bg-clip-text text-transparent">Extraordinary</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed font-light">
+                    Search, book, and explore — the smartest way to plan group tours, holidays, and unforgettable adventures worldwide.
+                </p>
+            </div>
+
+            <!-- Search Form -->
+            <form id="search-form" class="max-w-5xl mx-auto glass-light rounded-3xl p-3 sm:p-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="relative">
+                        <i class="fas fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-brand-400 text-sm"></i>
+                        <input type="text" id="destination" placeholder="Where to?"
+                               class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-500 text-sm">
+                    </div>
+                    <div class="relative">
+                        <i class="fas fa-calendar-days absolute left-4 top-1/2 -translate-y-1/2 text-brand-400 text-sm"></i>
+                        <input type="date" id="date"
+                               class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white text-sm [color-scheme:dark]">
+                    </div>
+                    <div class="relative">
+                        <i class="fas fa-tag absolute left-4 top-1/2 -translate-y-1/2 text-brand-400 text-sm"></i>
+                        <input type="number" id="minPrice" placeholder="Min budget"
+                               class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-500 text-sm">
+                    </div>
+                    <button type="submit" class="btn-shimmer text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 text-sm">
+                        <i class="fas fa-magnifying-glass"></i> Search Packages
+                    </button>
+                </div>
+            </form>
+
+            <!-- Stats Bar -->
+            <div class="max-w-4xl mx-auto mt-12 grid grid-cols-3 gap-6 text-center">
+                <div>
+                    <p class="text-3xl sm:text-4xl font-bold text-white stat-num">500<span class="text-brand-400">+</span></p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Destinations</p>
+                </div>
+                <div class="border-x border-white/10">
+                    <p class="text-3xl sm:text-4xl font-bold text-white stat-num">12K<span class="text-brand-400">+</span></p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Happy Travelers</p>
+                </div>
+                <div>
+                    <p class="text-3xl sm:text-4xl font-bold text-white stat-num">4.9<span class="text-brand-400">★</span></p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Average Rating</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-600">
+            <span class="text-xs tracking-widest uppercase">Scroll</span>
+            <div class="w-5 h-8 rounded-full border border-slate-700 flex justify-center pt-1.5">
+                <div class="w-1 h-2 bg-brand-400 rounded-full animate-bounce"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROVIDER MESSAGE -->
+    <div id="provider-message" class="hidden relative z-10 container mx-auto px-6 pt-32 pb-20"></div>
+
+    <!-- FEATURED PACKAGES -->
+    <section id="packages-section" class="hidden relative z-10 mt-12 container mx-auto px-6">
+        <div class="reveal flex flex-col sm:flex-row justify-between items-start sm:items-end mb-12 gap-4">
+            <div>
+                <p class="text-brand-400 font-semibold text-sm tracking-widest uppercase mb-2">Curated Experiences</p>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold text-white">Featured Tour Packages</h2>
+            </div>
+            <a href="package-detail.html" class="btn-ghost text-white px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2">
+                Browse All <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+        <div id="packages-list" class="reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- FEATURED HOTELS -->
+    <section id="hotels-section" class="hidden relative z-10 mt-24 container mx-auto px-6">
+        <div class="reveal flex flex-col sm:flex-row justify-between items-start sm:items-end mb-12 gap-4">
+            <div>
+                <p class="text-brand-400 font-semibold text-sm tracking-widest uppercase mb-2">Premium Stays</p>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold text-white">Hotels & Resorts</h2>
+            </div>
+            <a href="hotel-detail.html" class="btn-ghost text-white px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2">
+                View All Hotels <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+        <div id="hotels-list" class="reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- WHY CHOOSE US -->
+    <section class="relative z-10 mt-24 container mx-auto px-6">
+        <div class="reveal text-center mb-16">
+            <p class="text-brand-400 font-semibold text-sm tracking-widest uppercase mb-2">Why TourismHub</p>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold text-white">Built for Modern Travelers</h2>
+        </div>
+        <div class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="group glass rounded-3xl p-8 card-lift">
+                <div class="feature-icon mb-6"><i class="fas fa-shield-halved"></i></div>
+                <h3 class="font-bold text-lg text-white mb-2">Secure Booking</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">End-to-end encryption with instant confirmation and zero hidden fees.</p>
+            </div>
+            <div class="group glass rounded-3xl p-8 card-lift">
+                <div class="feature-icon mb-6"><i class="fas fa-bolt"></i></div>
+                <h3 class="font-bold text-lg text-white mb-2">Real-time Availability</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">Live seat and room counts so you never miss an opportunity.</p>
+            </div>
+            <div class="group glass rounded-3xl p-8 card-lift">
+                <div class="feature-icon mb-6"><i class="fas fa-users"></i></div>
+                <h3 class="font-bold text-lg text-white mb-2">Group Planning</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">Share itineraries with friends and family and coordinate effortlessly.</p>
+            </div>
+            <div class="group glass rounded-3xl p-8 card-lift">
+                <div class="feature-icon mb-6"><i class="fas fa-medal"></i></div>
+                <h3 class="font-bold text-lg text-white mb-2">Best Price Guarantee</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">Found it cheaper elsewhere? We'll match it — no questions asked.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="relative z-10 mt-24 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-brand-600/20 via-slate-950 to-sky-600/10"></div>
+        <div class="relative container mx-auto px-6 py-24">
+            <div class="reveal text-center mb-16">
+                <p class="text-brand-400 font-semibold text-sm tracking-widest uppercase mb-2">Testimonials</p>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold text-white">Loved by Thousands</h2>
+            </div>
+            <div class="reveal grid md:grid-cols-3 gap-6">
+                <div class="glass rounded-3xl p-8 card-lift">
+                    <div class="flex gap-1 mb-6">
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed mb-8">"Best platform ever! Booked a group trip for 12 friends in minutes. The coordination features saved us so much time."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://picsum.photos/seed/sarah-patel/80/80.jpg" alt="Sarah Patel" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-semibold text-white text-sm">Sarah Patel</h4>
+                            <p class="text-xs text-slate-500">Kathmandu &bull; 3 trips booked</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass rounded-3xl p-8 card-lift">
+                    <div class="flex gap-1 mb-6">
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed mb-8">"As a hotel owner, my bookings increased 300% after joining. The dashboard gives me complete control over everything."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://picsum.photos/seed/ramesh-thapa/80/80.jpg" alt="Ramesh Thapa" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-semibold text-white text-sm">Ramesh Thapa</h4>
+                            <p class="text-xs text-slate-500">Pokhara &bull; Hotel Owner</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass rounded-3xl p-8 card-lift">
+                    <div class="flex gap-1 mb-6">
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                        <i class="fas fa-star text-brand-400 text-sm"></i>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed mb-8">"The interface is so clean and intuitive. Managing our agency's tour packages has never been this seamless."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://picsum.photos/seed/anjali-sharma/80/80.jpg" alt="Anjali Sharma" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-semibold text-white text-sm">Anjali Sharma</h4>
+                            <p class="text-xs text-slate-500">Chitwan &bull; Travel Agency</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-white/5">
+        <div class="container mx-auto px-6 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                            <i class="fas fa-compass text-white text-lg"></i>
+                        </div>
+                        <span class="text-xl font-bold font-display text-white">Tourism<span class="text-brand-400">Hub</span></span>
+                    </div>
+                    <p class="text-slate-500 max-w-sm text-sm leading-relaxed">Your all-in-one tourism management platform. Connecting travelers, agencies, and hotels on a single powerful ecosystem.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm">Quick Links</h4>
+                    <ul class="space-y-3 text-sm text-slate-500">
+                        <li><a href="package-detail.html" class="hover:text-brand-400 transition">Tour Packages</a></li>
+                        <li><a href="hotel-detail.html" class="hover:text-brand-400 transition">Hotels</a></li>
+                        <li><a href="login.html" class="hover:text-brand-400 transition">Login</a></li>
+                        <li><a href="register.html" class="hover:text-brand-400 transition">Register</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm">Project Info</h4>
+                    <ul class="space-y-3 text-sm text-slate-500">
+                        <li>Saurab Basnet</li>
+                        <li>London Metropolitan University</li>
+                        <li>Final Year Project</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-slate-600">Tourism Management System &copy; 2025. All rights reserved.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-9 h-9 glass rounded-xl flex items-center justify-center text-slate-500 hover:text-brand-400 transition" aria-label="Facebook"><i class="fab fa-facebook-f text-sm"></i></a>
+                    <a href="#" class="w-9 h-9 glass rounded-xl flex items-center justify-center text-slate-500 hover:text-brand-400 transition" aria-label="Twitter"><i class="fab fa-twitter text-sm"></i></a>
+                    <a href="#" class="w-9 h-9 glass rounded-xl flex items-center justify-center text-slate-500 hover:text-brand-400 transition" aria-label="Instagram"><i class="fab fa-instagram text-sm"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // === BACKEND-CONNECTED LOGIC (unchanged functionality) ===
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+        function setupNavigationAndContent() {
+            const navLinks = document.getElementById('nav-links');
+            const providerMessage = document.getElementById('provider-message');
+            const heroSection = document.getElementById('hero-section');
+            const packagesSection = document.getElementById('packages-section');
+            const hotelsSection = document.getElementById('hotels-section');
+
+            if (token && user) {
+                let dashboardPage = '';
+                if (user.role === 'traveler') dashboardPage = 'traveler-dashboard.html';
+                else if (user.role === 'agency') dashboardPage = 'agency-dashboard.html';
+                else if (user.role === 'hotel') dashboardPage = 'hotel-dashboard.html';
+                else if (user.role === 'admin') dashboardPage = 'admin-dashboard.html';
+
+                navLinks.innerHTML = `
+                    <a href="bookings.html" class="text-sm text-slate-300 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5">Bookings</a>
+                    <a href="profile.html" class="text-sm text-slate-300 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5">Profile</a>
+                    <button onclick="window.location.href='${dashboardPage}'" class="btn-shimmer text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Dashboard</button>
+                    <button onclick="logout()" class="text-sm text-slate-400 hover:text-red-400 transition px-3 py-2 rounded-xl hover:bg-red-500/10 ml-1" aria-label="Logout"><i class="fas fa-right-from-bracket"></i></button>
+                `;
+
+                if (user.role === 'traveler') {
+                    heroSection.classList.remove('hidden');
+                    packagesSection.classList.remove('hidden');
+                    hotelsSection.classList.remove('hidden');
+                } else {
+                    heroSection.classList.add('hidden');
+                    packagesSection.classList.add('hidden');
+                    hotelsSection.classList.add('hidden');
+                    providerMessage.classList.remove('hidden');
+                    providerMessage.innerHTML = `
+                        <div class="text-center py-24 glass-light rounded-[2rem] relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-72 h-72 bg-brand-500/10 rounded-full blur-[80px]"></div>
+                            <div class="absolute bottom-0 left-0 w-56 h-56 bg-sky-500/10 rounded-full blur-[80px]"></div>
+                            <div class="relative">
+                                <div class="w-20 h-20 mx-auto mb-8 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                                    <i class="fas fa-${user.role === 'agency' ? 'suitcase-rolling' : user.role === 'hotel' ? 'hotel' : 'crown'} text-white text-3xl"></i>
+                                </div>
+                                <h2 class="font-display text-4xl sm:text-6xl font-bold text-white mb-4">Welcome back, ${user.name}</h2>
+                                <p class="text-xl text-slate-400 mb-10">Logged in as <span class="text-brand-400 font-semibold">${user.role.toUpperCase()}</span></p>
+                                <button onclick="window.location.href='${dashboardPage}'" class="btn-shimmer text-white text-lg px-12 py-4 rounded-2xl font-semibold inline-flex items-center gap-3">
+                                    Go to My Dashboard <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                navLinks.innerHTML = `
+                    <a href="login.html" class="btn-ghost text-sm text-slate-300 font-medium px-5 py-2.5 rounded-xl">Login</a>
+                    <a href="register.html" class="btn-shimmer text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Get Started</a>
+                `;
+                heroSection.classList.remove('hidden');
+                packagesSection.classList.remove('hidden');
+                hotelsSection.classList.remove('hidden');
+            }
+        }
+
+        async function fetchPackages(query = {}) {
+            const params = new URLSearchParams(query);
+            const res = await fetch(`${API_BASE}/packages?${params}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const list = document.getElementById('packages-list');
+            if (!data.length) {
+                list.innerHTML = '<div class="col-span-full text-center py-16 text-slate-500"><i class="fas fa-search text-4xl mb-4 block"></i>No packages found matching your criteria.</div>';
+                return;
+            }
+            list.innerHTML = data.map(pkg => `
+                <div class="group glass rounded-3xl overflow-hidden card-lift">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="${pkg.images?.[0] || 'https://images.pexels.com/photos/2662116/pexels-photo-2662116.jpeg'}" alt="${pkg.title}" class="w-full h-full object-cover img-zoom" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                            <span class="text-2xl font-bold text-white">$${pkg.price}</span>
+                            <span class="text-xs font-medium px-3 py-1.5 rounded-full ${pkg.seatsAvailable > 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/20 text-red-400 border border-red-500/20'}">${pkg.seatsAvailable > 0 ? pkg.seatsAvailable + ' seats left' : 'Sold Out'}</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-2 line-clamp-1">${pkg.title}</h3>
+                        <div class="flex items-center gap-2 text-slate-500 text-sm mb-5">
+                            <i class="fas fa-location-dot text-brand-400 text-xs"></i>
+                            <span>${pkg.destination}</span>
+                        </div>
+                        <a href="package-detail.html?id=${pkg._id}" class="block text-center bg-white/5 hover:bg-brand-500/20 border border-white/10 hover:border-brand-500/30 text-white py-3.5 rounded-2xl text-sm font-semibold transition-all duration-300">
+                            View Details <i class="fas fa-arrow-right text-xs ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function fetchHotels() {
+            const res = await fetch(`${API_BASE}/hotels`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const list = document.getElementById('hotels-list');
+            if (!data.length) {
+                list.innerHTML = '<div class="col-span-full text-center py-16 text-slate-500"><i class="fas fa-hotel text-4xl mb-4 block"></i>No hotels available at the moment.</div>';
+                return;
+            }
+            list.innerHTML = data.map(hotel => `
+                <div class="group glass rounded-3xl overflow-hidden card-lift">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="${hotel.images?.[0] || 'https://images.pexels.com/photos/2506988/pexels-photo-2506988.jpeg'}" alt="${hotel.name}" class="w-full h-full object-cover img-zoom" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                            <span class="text-2xl font-bold text-white">$${hotel.pricePerNight}<span class="text-sm font-normal text-slate-300">/night</span></span>
+                            <span class="text-xs font-medium px-3 py-1.5 rounded-full ${hotel.roomsAvailable > 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/20 text-red-400 border border-red-500/20'}">${hotel.roomsAvailable > 0 ? hotel.roomsAvailable + ' rooms' : 'Full'}</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-2 line-clamp-1">${hotel.name}</h3>
+                        <div class="flex items-center gap-2 text-slate-500 text-sm mb-5">
+                            <i class="fas fa-location-dot text-brand-400 text-xs"></i>
+                            <span>${hotel.location}</span>
+                        </div>
+                        <a href="hotel-detail.html?id=${hotel._id}" class="block text-center bg-white/5 hover:bg-brand-500/20 border border-white/10 hover:border-brand-500/30 text-white py-3.5 rounded-2xl text-sm font-semibold transition-all duration-300">
+                            View Hotel <i class="fas fa-arrow-right text-xs ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.reload();
+        }
+
+        // Search form
+        document.getElementById('search-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const query = {
+                destination: document.getElementById('destination').value || undefined,
+                minPrice: document.getElementById('minPrice').value || undefined,
+                maxPrice: document.getElementById('maxPrice').value || undefined
+            };
+            fetchPackages(query);
+        });
+
+        // === VISUAL ENHANCEMENTS (purely cosmetic, no backend impact) ===
+
+        // Generate floating particles in hero
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            if (!container) return;
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = (50 + Math.random() * 50) + '%';
+                p.style.animationDuration = (6 + Math.random() * 8) + 's';
+                p.style.animationDelay = Math.random() * 10 + 's';
+                p.style.width = (2 + Math.random() * 3) + 'px';
+                p.style.height = p.style.width;
+                container.appendChild(p);
+            }
+        }
+
+        // Scroll reveal observer
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Header scroll effect
+        function initHeaderScroll() {
+            const header = document.getElementById('site-header');
+            let lastScroll = 0;
+            window.addEventListener('scroll', () => {
+                const y = window.scrollY;
+                if (y > 50) {
+                    header.style.transform = y > lastScroll && y > 300 ? 'translateY(-100%)' : 'translateY(0)';
+                } else {
+                    header.style.transform = 'translateY(0)';
+                }
+                lastScroll = y;
+            }, { passive: true });
+        }
+
+        // Initialize everything
+        setupNavigationAndContent();
+        createParticles();
+        initScrollReveal();
+        initHeaderScroll();
+        if (!user || user.role === 'traveler') {
+            fetchPackages();
+            fetchHotels();
+        }
+    </script>
+</body>
+</html>

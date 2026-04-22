@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile • TourismHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50:'#FFF8F0', 100:'#FFEDD5', 200:'#FED7AA', 400:'#FB923C', 500:'#F97316', 600:'#EA580C', 700:'#C2410C' },
+                        slate: { 850:'#162032', 900:'#0C1222', 950:'#070B14' }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        body: ['"DM Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #070B14; color: #E2E8F0; overflow-x: hidden; }
+
+        .noise::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.18; animation: orbFloat 14s ease-in-out infinite alternate; }
+        .orb-1 { width: 450px; height: 450px; background: #F97316; top: -120px; right: -80px; }
+        .orb-2 { width: 350px; height: 350px; background: #0EA5E9; bottom: -80px; left: -60px; animation-delay: -6s; }
+        @keyframes orbFloat { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(25px,-20px) scale(1.06)} 100%{transform:translate(-10px,12px) scale(0.96)} }
+
+        .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+        .glass-light { background: rgba(255,255,255,0.07); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.1); }
+
+        .btn-shimmer { position: relative; overflow: hidden; background: linear-gradient(135deg, #F97316, #EA580C); transition: all 0.3s ease; }
+        .btn-shimmer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%); animation: shimmer 3s ease-in-out infinite; }
+        @keyframes shimmer { 0%{transform:translateX(-100%) rotate(45deg)} 100%{transform:translateX(100%) rotate(45deg)} }
+        .btn-shimmer:hover { transform: scale(1.02); box-shadow: 0 10px 40px -10px rgba(249,115,22,0.5); }
+        .btn-shimmer:disabled { opacity: 0.7; transform: none; box-shadow: none; cursor: not-allowed; }
+
+        input:focus { outline: none; box-shadow: 0 0 0 2px rgba(249,115,22,0.4); border-color: rgba(249,115,22,0.5) !important; }
+
+        .avatar-ring {
+            background: conic-gradient(from 0deg, #F97316, #FBBF24, #F97316);
+            padding: 3px; border-radius: 50%;
+            animation: avatarSpin 6s linear infinite;
+        }
+        @keyframes avatarSpin { to { background: conic-gradient(from 360deg, #F97316, #FBBF24, #F97316); } }
+
+        .fade-in { opacity: 0; transform: translateY(20px); animation: fadeIn 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+        .fade-in-d1 { animation-delay: 0.1s; }
+        .fade-in-d2 { animation-delay: 0.2s; }
+        .fade-in-d3 { animation-delay: 0.3s; }
+        .fade-in-d4 { animation-delay: 0.4s; }
+        .fade-in-d5 { animation-delay: 0.5s; }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        .success-toast {
+            transform: translateY(20px); opacity: 0;
+            transition: all 0.4s cubic-bezier(0.22,1,0.36,1);
+        }
+        .success-toast.show { transform: translateY(0); opacity: 1; }
+
+        .stat-card { transition: all 0.3s ease; }
+        .stat-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-2px); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0C1222; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb, .btn-shimmer::after, .avatar-ring { animation: none !important; }
+            .fade-in { opacity: 1; transform: none; animation: none; }
+            .stat-card:hover { transform: none; }
+        }
+    </style>
+</head>
+<body class="noise min-h-screen flex items-center justify-center py-12">
+    <!-- Background Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-4xl mx-auto px-6">
+        <!-- Back link -->
+        <div class="fade-in mb-8">
+            <a href="index.html" class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-brand-400 transition">
+                <i class="fas fa-arrow-left text-xs"></i> Back to Home
+            </a>
+        </div>
+
+        <div class="grid lg:grid-cols-5 gap-8 items-start">
+
+            <!-- Left Profile Summary -->
+            <div class="lg:col-span-2 fade-in fade-in-d1">
+                <div class="glass-light rounded-3xl p-8 text-center">
+                    <!-- Avatar -->
+                    <div class="flex justify-center mb-6">
+                        <div class="avatar-ring">
+                            <div class="w-28 h-28 rounded-full bg-slate-900 flex items-center justify-center text-4xl font-bold text-brand-400 font-display" id="avatar-initials">
+                                U
+                            </div>
+                        </div>
+                    </div>
+                    <h2 class="font-display text-2xl font-bold text-white mb-1" id="display-name">User</h2>
+                    <p class="text-sm text-slate-500 mb-1" id="display-email">user@email.com</p>
+                    <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/20 mb-6" id="display-role">
+                        <i class="fas fa-user text-[10px]"></i> TRAVELER
+                    </div>
+
+                    <!-- Mini stats -->
+                    <div class="space-y-3 mt-6 pt-6 border-t border-white/5">
+                        <div class="stat-card flex items-center justify-between px-4 py-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center text-slate-500 text-sm">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <span class="text-sm text-slate-400">Member since</span>
+                            </div>
+                            <span class="text-sm text-white font-medium" id="display-joined">—</span>
+                        </div>
+                        <div class="stat-card flex items-center justify-between px-4 py-3 rounded-2xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center text-slate-500 text-sm">
+                                    <i class="fas fa-shield-halved"></i>
+                                </div>
+                                <span class="text-sm text-slate-400">Status</span>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20" id="display-status">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick actions -->
+                    <div class="mt-6 pt-6 border-t border-white/5 space-y-2">
+                        <a href="bookings.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm text-slate-400 hover:text-white hover:bg-white/5 transition w-full">
+                            <i class="fas fa-ticket w-5 text-center"></i> My Bookings
+                        </a>
+                        <button onclick="handleLogout()" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm text-red-400/70 hover:text-red-400 hover:bg-red-500/5 transition w-full text-left">
+                            <i class="fas fa-right-from-bracket w-5 text-center"></i> Sign Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Edit Form -->
+            <div class="lg:col-span-3 fade-in fade-in-d2">
+                <div class="glass-light rounded-3xl p-8 sm:p-10">
+                    <div class="mb-8">
+                        <h2 class="font-display text-2xl font-bold text-white mb-1">Edit Profile</h2>
+                        <p class="text-sm text-slate-500">Update your personal information below</p>
+                    </div>
+
+                    <form id="profile-form" class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Full Name</label>
+                            <div class="relative">
+                                <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input type="text" id="name" required
+                                       class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                       placeholder="Your full name">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Email Address</label>
+                            <div class="relative">
+                                <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input type="email" id="email" disabled
+                                       class="w-full pl-11 pr-4 py-4 bg-white/[0.02] border border-white/5 rounded-2xl text-slate-500 text-sm cursor-not-allowed">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-600 uppercase tracking-wider bg-white/5 px-2 py-1 rounded-lg">Locked</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Phone Number</label>
+                            <div class="relative">
+                                <i class="fas fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input type="tel" id="phone"
+                                       class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                       placeholder="+977 9800000000">
+                            </div>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="flex items-center gap-4 py-2">
+                            <div class="flex-1 h-px bg-white/5"></div>
+                            <span class="text-[10px] text-slate-600 uppercase tracking-widest">Security</span>
+                            <div class="flex-1 h-px bg-white/5"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">New Password <span class="text-slate-600 normal-case">(leave blank to keep current)</span></label>
+                            <div class="relative">
+                                <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input type="password" id="password"
+                                       class="w-full pl-11 pr-12 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                       placeholder="Enter new password">
+                                <button type="button" id="toggle-pw" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400 transition" aria-label="Toggle password visibility">
+                                    <i class="fas fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="save-btn" class="btn-shimmer w-full text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 text-sm mt-2">
+                            <i class="fas fa-check"></i> Save Changes
+                        </button>
+                    </form>
+
+                    <!-- Success Toast -->
+                    <div id="success" class="success-toast mt-5 flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl py-3.5 px-5">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check text-emerald-400 text-xs"></i>
+                        </div>
+                        <p class="text-sm text-emerald-400 font-medium">Profile updated successfully!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+
+        // Populate form fields
+        document.getElementById('name').value = user.name;
+        document.getElementById('email').value = user.email;
+        document.getElementById('phone').value = user.phone || '';
+
+        // Populate left panel display
+        const initials = user.name ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'U';
+        document.getElementById('avatar-initials').textContent = initials;
+        document.getElementById('display-name').textContent = user.name;
+        document.getElementById('display-email').textContent = user.email;
+
+        // Role badge
+        const roleEl = document.getElementById('display-role');
+        const roleIcons = { traveler: 'fa-user', agency: 'fa-suitcase-rolling', hotel: 'fa-hotel', admin: 'fa-crown' };
+        roleEl.innerHTML = `<i class="fas ${roleIcons[user.role] || 'fa-user'} text-[10px]"></i> ${(user.role || 'traveler').toUpperCase()}`;
+
+        // Joined date
+        if (user.createdAt) {
+            const d = new Date(user.createdAt);
+            document.getElementById('display-joined').textContent = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        }
+
+        // Status
+        const statusEl = document.getElementById('display-status');
+        if (user.isApproved === false) {
+            statusEl.textContent = 'Pending';
+            statusEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20';
+        } else {
+            statusEl.textContent = 'Active';
+        }
+
+        // Live-sync name to display panel
+        document.getElementById('name').addEventListener('input', function() {
+            const val = this.value.trim();
+            document.getElementById('display-name').textContent = val || 'User';
+            const newInitials = val ? val.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'U';
+            document.getElementById('avatar-initials').textContent = newInitials;
+        });
+
+        // Toggle password
+        document.getElementById('toggle-pw').addEventListener('click', function() {
+            const pw = document.getElementById('password');
+            const icon = this.querySelector('i');
+            if (pw.type === 'password') { pw.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash'); }
+            else { pw.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+        });
+
+        // Save
+        document.getElementById('profile-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('save-btn');
+            const successEl = document.getElementById('success');
+            successEl.classList.remove('show');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            btn.disabled = true;
+
+            const body = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value
+            };
+            const password = document.getElementById('password').value;
+            if (password) body.password = password;
+
+            await fetch(`${API_BASE}/users/${user._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify(body)
+            });
+            localStorage.setItem('user', JSON.stringify({ ...user, ...body }));
+
+            btn.innerHTML = '<i class="fas fa-check"></i> Saved';
+            successEl.classList.add('show');
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> Save Changes';
+                btn.disabled = false;
+            }, 2000);
+        });
+
+        function handleLogout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

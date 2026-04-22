@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Dashboard • TourismHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50:'#FFF8F0', 100:'#FFEDD5', 200:'#FED7AA', 400:'#FB923C', 500:'#F97316', 600:'#EA580C', 700:'#C2410C' },
+                        slate: { 850:'#162032', 900:'#0C1222', 950:'#070B14' }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        body: ['"DM Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #070B14; color: #E2E8F0; overflow-x: hidden; }
+
+        .noise::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .orb { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.12; animation: orbFloat 15s ease-in-out infinite alternate; pointer-events: none; z-index: 0; }
+        .orb-1 { width: 500px; height: 500px; background: #F97316; top: -200px; right: -100px; }
+        .orb-2 { width: 400px; height: 400px; background: #0EA5E9; bottom: -150px; left: -80px; animation-delay: -6s; }
+        @keyframes orbFloat { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-20px) scale(1.06)} 100%{transform:translate(-20px,15px) scale(0.95)} }
+
+        .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+        .glass-light { background: rgba(255,255,255,0.06); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.1); }
+
+        .btn-shimmer { position: relative; overflow: hidden; background: linear-gradient(135deg, #F97316, #EA580C); transition: all 0.3s ease; }
+        .btn-shimmer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%); animation: shimmer 3s ease-in-out infinite; }
+        @keyframes shimmer { 0%{transform:translateX(-100%) rotate(45deg)} 100%{transform:translateX(100%) rotate(45deg)} }
+        .btn-shimmer:hover { transform: scale(1.02); box-shadow: 0 8px 30px -8px rgba(249,115,22,0.5); }
+
+        .card-lift { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s cubic-bezier(0.22,1,0.36,1); }
+        .card-lift:hover { transform: translateY(-4px); box-shadow: 0 20px 50px -15px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.06); }
+
+        input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 2px rgba(249,115,22,0.35); border-color: rgba(249,115,22,0.5) !important; }
+
+        .fade-in { opacity: 0; transform: translateY(20px); animation: fadeIn 0.6s cubic-bezier(0.22,1,0.36,1) forwards; }
+        .fade-in-d1 { animation-delay: 0.08s; }
+        .fade-in-d2 { animation-delay: 0.16s; }
+        .fade-in-d3 { animation-delay: 0.24s; }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        /* Collapsible form animation */
+        .form-panel { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease, margin 0.5s ease; opacity: 0; margin-bottom: 0; }
+        .form-panel.open { max-height: 600px; opacity: 1; margin-bottom: 2rem; }
+
+        /* Edit modal */
+        .modal-overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box { transform: scale(0.95) translateY(10px); transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+        .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
+
+        /* Delete confirm */
+        .confirm-bar { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease; opacity: 0; padding-top: 0; padding-bottom: 0; }
+        .confirm-bar.show { max-height: 80px; opacity: 1; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0C1222; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb, .btn-shimmer::after { animation: none !important; }
+            .fade-in { opacity: 1; transform: none; animation: none; }
+            .card-lift:hover { transform: none; }
+            .form-panel, .modal-overlay, .modal-box, .confirm-bar { transition: none !important; }
+        }
+    </style>
+</head>
+<body class="noise min-h-screen">
+    <!-- Background Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-50">
+        <div class="mx-auto max-w-7xl px-6 py-4">
+            <nav class="glass-light rounded-2xl px-6 py-3 flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <i class="fas fa-compass text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold font-display text-white hidden sm:inline">Tourism<span class="text-brand-400">Hub</span></span>
+                </a>
+                <div class="flex items-center gap-1 sm:gap-2">
+                    <a href="index.html" class="text-xs sm:text-sm text-slate-400 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5">
+                        <i class="fas fa-home mr-1.5"></i><span class="hidden sm:inline">Home</span>
+                    </a>
+                    <a href="bookings.html" class="text-xs sm:text-sm text-slate-400 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5">
+                        <i class="fas fa-calendar-check mr-1.5"></i><span class="hidden sm:inline">Bookings</span>
+                    </a>
+                    <a href="profile.html" class="text-xs sm:text-sm text-slate-400 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5">
+                        <i class="fas fa-user mr-1.5"></i><span class="hidden sm:inline">Profile</span>
+                    </a>
+                    <button onclick="logout()" class="text-xs sm:text-sm text-slate-500 hover:text-red-400 transition px-3 py-2 rounded-xl hover:bg-red-500/10 ml-1" aria-label="Logout">
+                        <i class="fas fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 max-w-7xl mx-auto px-6 pt-28 pb-16">
+
+        <!-- Page Header -->
+        <div class="fade-in flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div>
+                <p class="text-brand-400 font-semibold text-xs tracking-widest uppercase mb-2">Hotel Partner Portal</p>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold text-white">Manage Your Hotels</h1>
+            </div>
+            <button id="toggle-form-btn" class="btn-shimmer text-white text-sm font-semibold px-6 py-3 rounded-2xl flex items-center gap-2">
+                <i class="fas fa-plus"></i> Add New Hotel
+            </button>
+        </div>
+
+        <!-- Add Hotel Form (Collapsible) -->
+        <div id="form-panel" class="form-panel">
+            <div class="glass-light rounded-3xl p-6 sm:p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-display text-xl font-bold text-white flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/20 flex items-center justify-center text-brand-400">
+                            <i class="fas fa-hotel text-sm"></i>
+                        </div>
+                        New Hotel Details
+                    </h3>
+                    <button id="close-form-btn" class="text-slate-500 hover:text-white transition w-9 h-9 rounded-xl hover:bg-white/5 flex items-center justify-center" aria-label="Close form">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+                <form id="add-hotel-form" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Hotel Name</label>
+                            <input type="text" id="name" required
+                                   class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                   placeholder="e.g. Himalayan View Resort">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Location</label>
+                            <input type="text" id="location" required
+                                   class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                   placeholder="e.g. Pokhara, Lakeside">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Price per Night ($)</label>
+                            <input type="number" id="pricePerNight" required min="0"
+                                   class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                   placeholder="e.g. 120">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Rooms Available</label>
+                            <input type="number" id="roomsAvailable" required min="0"
+                                   class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                   placeholder="e.g. 24">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Description</label>
+                        <textarea id="description" rows="3"
+                                  class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm resize-none"
+                                  placeholder="Describe your hotel, amenities, and what makes it special..."></textarea>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="btn-shimmer text-white text-sm font-semibold px-8 py-3.5 rounded-2xl flex items-center gap-2">
+                            <i class="fas fa-check"></i> Add Hotel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Hotels Grid -->
+        <div id="hotels-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-24">
+            <div class="w-20 h-20 mx-auto mb-6 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-600 text-3xl">
+                <i class="fas fa-hotel"></i>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-white mb-2">No Hotels Yet</h3>
+            <p class="text-slate-500 max-w-md mx-auto">Click "Add New Hotel" above to list your first property and start receiving bookings.</p>
+        </div>
+    </main>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-6" style="background:rgba(0,0,0,0.7); backdrop-filter:blur(8px);">
+        <div class="modal-box glass-light rounded-3xl p-6 sm:p-8 w-full max-w-lg">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-display text-xl font-bold text-white flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/20 flex items-center justify-center text-brand-400">
+                        <i class="fas fa-pen-to-square text-sm"></i>
+                    </div>
+                    Edit Hotel
+                </h3>
+                <button onclick="closeEditModal()" class="text-slate-500 hover:text-white transition w-9 h-9 rounded-xl hover:bg-white/5 flex items-center justify-center" aria-label="Close modal">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <form id="edit-hotel-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Hotel Name</label>
+                    <input type="text" id="edit-name" required
+                           class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Location</label>
+                    <input type="text" id="edit-location"
+                           class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Price/Night ($)</label>
+                        <input type="number" id="edit-price" min="0"
+                               class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Rooms</label>
+                        <input type="number" id="edit-rooms" min="0"
+                               class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Description</label>
+                    <textarea id="edit-description" rows="3"
+                              class="w-full px-4 py-3.5 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeEditModal()" class="text-sm text-slate-400 hover:text-white px-6 py-3 rounded-2xl border border-white/10 hover:bg-white/5 transition">Cancel</button>
+                    <button type="submit" class="btn-shimmer text-white text-sm font-semibold px-8 py-3 rounded-2xl flex items-center gap-2">
+                        <i class="fas fa-check"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        if (!token || user?.role !== 'hotel' || !user.isApproved) {
+            window.location.href = 'login.html';
+        }
+
+        // Current editing ID
+        let editingId = null;
+
+        // Toggle add form
+        const formPanel = document.getElementById('form-panel');
+        const toggleBtn = document.getElementById('toggle-form-btn');
+        const closeBtn = document.getElementById('close-form-btn');
+
+        toggleBtn.addEventListener('click', () => {
+            const isOpen = formPanel.classList.contains('open');
+            formPanel.classList.toggle('open');
+            toggleBtn.innerHTML = isOpen
+                ? '<i class="fas fa-plus"></i> Add New Hotel'
+                : '<i class="fas fa-xmark"></i> Cancel';
+        });
+        closeBtn.addEventListener('click', () => {
+            formPanel.classList.remove('open');
+            toggleBtn.innerHTML = '<i class="fas fa-plus"></i> Add New Hotel';
+        });
+
+        async function loadHotels() {
+            const res = await fetch(`${API_BASE}/hotels`, { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await res.json();
+            const myHotels = data.filter(h => h.hotelOwner._id === user._id);
+            const list = document.getElementById('hotels-list');
+            const empty = document.getElementById('empty-state');
+
+            if (!myHotels.length) {
+                list.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            list.innerHTML = myHotels.map((hotel, i) => `
+                <div class="fade-in glass rounded-3xl overflow-hidden card-lift" style="animation-delay:${i * 0.06}s">
+                    <div class="h-3 bg-gradient-to-r from-brand-500 to-brand-600"></div>
+                    <div class="p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-white mb-1">${hotel.name}</h3>
+                                <div class="flex items-center gap-1.5 text-slate-500 text-sm">
+                                    <i class="fas fa-location-dot text-brand-400 text-xs"></i>
+                                    ${hotel.location}
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-white">$${hotel.pricePerNight}</p>
+                                <p class="text-xs text-slate-500">per night</p>
+                            </div>
+                        </div>
+
+                        ${hotel.description ? `<p class="text-sm text-slate-400 leading-relaxed mb-5 line-clamp-2">${hotel.description}</p>` : '<div class="mb-5"></div>'}
+
+                        <div class="flex items-center gap-4 mb-5">
+                            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 text-sm">
+                                <i class="fas fa-door-open text-brand-400 text-xs"></i>
+                                <span class="text-slate-300">${hotel.roomsAvailable} rooms</span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button onclick="openEditModal('${hotel._id}', '${hotel.name.replace(/'/g, "\\'")}', '${hotel.location.replace(/'/g, "\\'")}', ${hotel.pricePerNight}, ${hotel.roomsAvailable}, '${(hotel.description || '').replace(/'/g, "\\'")}')"
+                                    class="flex-1 text-sm text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 py-3 rounded-2xl transition flex items-center justify-center gap-2">
+                                <i class="fas fa-pen-to-square text-xs"></i> Edit
+                            </button>
+                            <button onclick="toggleDeleteConfirm(this, '${hotel._id}')"
+                                    class="flex-1 text-sm text-slate-400 hover:text-red-400 bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/20 py-3 rounded-2xl transition flex items-center justify-center gap-2">
+                                <i class="fas fa-trash-can text-xs"></i> Delete
+                            </button>
+                        </div>
+                        <div class="confirm-bar bg-red-500/10 border border-red-500/15 rounded-xl mt-3 px-4 flex items-center justify-between">
+                            <span class="text-sm text-red-300">Delete "${hotel.name}" permanently?</span>
+                            <div class="flex gap-2">
+                                <button onclick="cancelDeleteConfirm(this)" class="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Cancel</button>
+                                <button onclick="confirmDelete('${hotel._id}')" class="text-xs text-white bg-red-500/80 hover:bg-red-500 px-3 py-1.5 rounded-lg transition">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Inline delete confirmation
+        function toggleDeleteConfirm(btn, id) {
+            const card = btn.closest('.glass');
+            const bar = card.querySelector('.confirm-bar');
+            bar.classList.add('show');
+        }
+        function cancelDeleteConfirm(btn) {
+            const bar = btn.closest('.confirm-bar');
+            bar.classList.remove('show');
+        }
+        async function confirmDelete(id) {
+            await fetch(`${API_BASE}/hotels/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadHotels();
+        }
+
+        // Edit modal
+        function openEditModal(id, name, location, price, rooms, description) {
+            editingId = id;
+            document.getElementById('edit-name').value = name;
+            document.getElementById('edit-location').value = location;
+            document.getElementById('edit-price').value = price;
+            document.getElementById('edit-rooms').value = rooms;
+            document.getElementById('edit-description').value = description;
+            document.getElementById('edit-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.remove('active');
+            document.body.style.overflow = '';
+            editingId = null;
+        }
+        // Close modal on backdrop click
+        document.getElementById('edit-modal').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closeEditModal();
+        });
+        // Close modal on Escape key
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && document.getElementById('edit-modal').classList.contains('active')) closeEditModal();
+        });
+
+        document.getElementById('edit-hotel-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const body = {
+                name: document.getElementById('edit-name').value,
+                location: document.getElementById('edit-location').value,
+                pricePerNight: document.getElementById('edit-price').value,
+                roomsAvailable: document.getElementById('edit-rooms').value,
+                description: document.getElementById('edit-description').value
+            };
+            await fetch(`${API_BASE}/hotels/${editingId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify(body)
+            });
+            closeEditModal();
+            loadHotels();
+        });
+
+        document.getElementById('add-hotel-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const body = {
+                name: document.getElementById('name').value,
+                location: document.getElementById('location').value,
+                pricePerNight: document.getElementById('pricePerNight').value,
+                roomsAvailable: document.getElementById('roomsAvailable').value,
+                description: document.getElementById('description').value
+            };
+            await fetch(`${API_BASE}/hotels`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify(body)
+            });
+            document.getElementById('add-hotel-form').reset();
+            formPanel.classList.remove('open');
+            toggleBtn.innerHTML = '<i class="fas fa-plus"></i> Add New Hotel';
+            loadHotels();
+        });
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        loadHotels();
+    </script>
+</body>
+</html>

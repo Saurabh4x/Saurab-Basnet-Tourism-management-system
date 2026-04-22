@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register • TourismHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50:'#FFF8F0', 100:'#FFEDD5', 200:'#FED7AA', 400:'#FB923C', 500:'#F97316', 600:'#EA580C', 700:'#C2410C' },
+                        slate: { 850:'#162032', 900:'#0C1222', 950:'#070B14' }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        body: ['"DM Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #070B14; color: #E2E8F0; overflow-x: hidden; }
+
+        .noise::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.2; animation: orbFloat 12s ease-in-out infinite alternate; }
+        .orb-1 { width: 500px; height: 500px; background: #8B5CF6; top: -100px; right: -100px; }
+        .orb-2 { width: 450px; height: 450px; background: #F97316; bottom: -120px; left: -80px; animation-delay: -5s; }
+        @keyframes orbFloat { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-25px) scale(1.08)} 100%{transform:translate(-15px,15px) scale(0.95)} }
+
+        .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+        .glass-light { background: rgba(255,255,255,0.07); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.1); }
+
+        .btn-shimmer { position: relative; overflow: hidden; background: linear-gradient(135deg, #F97316, #EA580C); transition: all 0.3s ease; }
+        .btn-shimmer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%); animation: shimmer 3s ease-in-out infinite; }
+        @keyframes shimmer { 0%{transform:translateX(-100%) rotate(45deg)} 100%{transform:translateX(100%) rotate(45deg)} }
+        .btn-shimmer:hover { transform: scale(1.02); box-shadow: 0 10px 40px -10px rgba(249,115,22,0.5); }
+
+        input:focus { outline: none; box-shadow: 0 0 0 2px rgba(249,115,22,0.4); border-color: rgba(249,115,22,0.5) !important; }
+        select:focus { outline: none; box-shadow: 0 0 0 2px rgba(249,115,22,0.4); border-color: rgba(249,115,22,0.5) !important; }
+        select option { background: #162032; color: #E2E8F0; }
+
+        .role-card { transition: all 0.3s cubic-bezier(0.22,1,0.36,1); cursor: pointer; }
+        .role-card:hover { transform: translateY(-4px); background: rgba(255,255,255,0.06); border-color: rgba(249,115,22,0.3); }
+        .role-card.active { background: rgba(249,115,22,0.08); border-color: rgba(249,115,22,0.4); }
+        .role-card.active .role-icon { background: linear-gradient(135deg, rgba(249,115,22,0.3), rgba(249,115,22,0.1)); border-color: rgba(249,115,22,0.4); color: #FB923C; }
+        .role-icon { transition: all 0.3s ease; }
+
+        .fade-in { opacity: 0; transform: translateY(20px); animation: fadeIn 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+        .fade-in-d1 { animation-delay: 0.1s; }
+        .fade-in-d2 { animation-delay: 0.2s; }
+        .fade-in-d3 { animation-delay: 0.3s; }
+        .fade-in-d4 { animation-delay: 0.4s; }
+        .fade-in-d5 { animation-delay: 0.5s; }
+        .fade-in-d6 { animation-delay: 0.6s; }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0C1222; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb, .btn-shimmer::after { animation: none !important; }
+            .fade-in { opacity: 1; transform: none; animation: none; }
+            .role-card:hover { transform: none; }
+        }
+    </style>
+</head>
+<body class="noise min-h-screen flex items-center py-12">
+    <!-- Background Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="relative z-10 max-w-6xl mx-auto grid md:grid-cols-2 gap-8 items-start px-6">
+
+        <!-- Left Side Visual -->
+        <div class="hidden md:block sticky top-12">
+            <div class="fade-in">
+                <a href="index.html" class="inline-flex items-center gap-3 mb-10 group">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <i class="fas fa-compass text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold font-display text-white">Tourism<span class="text-brand-400">Hub</span></span>
+                </a>
+            </div>
+            <h1 class="fade-in fade-in-d1 font-display text-4xl lg:text-5xl font-bold text-white leading-tight mb-6">
+                Join the smartest<br><span class="bg-gradient-to-r from-brand-400 via-amber-400 to-brand-500 bg-clip-text text-transparent">tourism community</span>
+            </h1>
+            <p class="fade-in fade-in-d2 text-lg text-slate-400 mb-12 max-w-md leading-relaxed">
+                Whether you're a traveler, agency, hotel, or admin — start your journey with a free account today.
+            </p>
+
+            <div class="fade-in fade-in-d3 grid grid-cols-2 gap-4">
+                <div class="role-card glass rounded-2xl p-6" data-role="traveler">
+                    <div class="role-icon w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mb-4">
+                        <i class="fas fa-user-astronaut text-lg"></i>
+                    </div>
+                    <h4 class="font-semibold text-white text-sm mb-1">Traveler</h4>
+                    <p class="text-xs text-slate-500">Book & plan trips</p>
+                </div>
+                <div class="role-card glass rounded-2xl p-6" data-role="agency">
+                    <div class="role-icon w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mb-4">
+                        <i class="fas fa-suitcase-rolling text-lg"></i>
+                    </div>
+                    <h4 class="font-semibold text-white text-sm mb-1">Agency</h4>
+                    <p class="text-xs text-slate-500">Manage packages</p>
+                </div>
+                <div class="role-card glass rounded-2xl p-6" data-role="hotel">
+                    <div class="role-icon w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mb-4">
+                        <i class="fas fa-hotel text-lg"></i>
+                    </div>
+                    <h4 class="font-semibold text-white text-sm mb-1">Hotel</h4>
+                    <p class="text-xs text-slate-500">List rooms instantly</p>
+                </div>
+                <div class="role-card glass rounded-2xl p-6 opacity-50 pointer-events-none" data-role="admin">
+                    <div class="role-icon w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mb-4">
+                        <i class="fas fa-crown text-lg"></i>
+                    </div>
+                    <h4 class="font-semibold text-white text-sm mb-1">Admin</h4>
+                    <p class="text-xs text-slate-500">Invite only</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="fade-in fade-in-d2">
+            <!-- Mobile-only logo -->
+            <div class="md:hidden flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                    <i class="fas fa-compass text-white text-lg"></i>
+                </div>
+                <span class="text-lg font-bold font-display text-white">Tourism<span class="text-brand-400">Hub</span></span>
+            </div>
+
+            <div class="glass-light rounded-3xl p-8 sm:p-10 md:p-12">
+                <div class="mb-8">
+                    <h2 class="font-display text-3xl font-bold text-white mb-2">Create Account</h2>
+                    <p class="text-sm text-slate-500">Fill in your details to get started — it's free</p>
+                </div>
+
+                <form id="register-form" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Full Name</label>
+                            <div class="relative">
+                                <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input id="name" type="text" required
+                                       class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                       placeholder="John Doe">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Phone</label>
+                            <div class="relative">
+                                <i class="fas fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input id="phone" type="tel"
+                                       class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                       placeholder="+977 9800000000">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Email Address</label>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                            <input id="email" type="email" required
+                                   class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                   placeholder="you@example.com">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Password</label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                            <input id="password" type="password" required
+                                   class="w-full pl-11 pr-12 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm"
+                                   placeholder="Min 6 characters">
+                            <button type="button" id="toggle-pw" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400 transition" aria-label="Toggle password visibility">
+                                <i class="fas fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">I am a</label>
+                        <div class="relative">
+                            <i class="fas fa-id-badge absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm pointer-events-none"></i>
+                            <select id="role"
+                                    class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white text-sm appearance-none cursor-pointer">
+                                <option value="traveler">Traveler</option>
+                                <option value="agency">Travel Agency</option>
+                                <option value="hotel">Hotel / Resort</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+                    <button type="submit" id="register-btn" class="btn-shimmer w-full text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 text-sm">
+                        <i class="fas fa-rocket"></i> Create My Free Account
+                    </button>
+                </form>
+
+                <p class="text-center mt-6 text-sm text-slate-500">
+                    Already have an account?
+                    <a href="login.html" class="text-brand-400 font-semibold hover:text-brand-300 transition">Sign in <i class="fas fa-arrow-right text-xs"></i></a>
+                </p>
+
+                <div id="error" class="hidden mt-4 text-center text-sm font-medium text-red-400 bg-red-500/10 border border-red-500/20 rounded-2xl py-3 px-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        if (localStorage.getItem('token')) window.location.href = 'index.html';
+
+        // Toggle password visibility
+        document.getElementById('toggle-pw').addEventListener('click', function() {
+            const pw = document.getElementById('password');
+            const icon = this.querySelector('i');
+            if (pw.type === 'password') { pw.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash'); }
+            else { pw.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+        });
+
+        // Sync role cards with select dropdown (desktop)
+        const roleSelect = document.getElementById('role');
+        const roleCards = document.querySelectorAll('.role-card[data-role]');
+        roleCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const role = card.dataset.role;
+                if (role === 'admin') return;
+                roleSelect.value = role;
+                roleCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+            });
+        });
+        roleSelect.addEventListener('change', () => {
+            roleCards.forEach(c => c.classList.remove('active'));
+            const active = document.querySelector(`.role-card[data-role="${roleSelect.value}"]`);
+            if (active) active.classList.add('active');
+        });
+        // Set initial active state
+        const initActive = document.querySelector('.role-card[data-role="traveler"]');
+        if (initActive) initActive.classList.add('active');
+
+        document.getElementById('register-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('register-btn');
+            const errEl = document.getElementById('error');
+            errEl.classList.add('hidden');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+            btn.disabled = true;
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const phone = document.getElementById('phone').value;
+            const role = document.getElementById('role').value;
+            try {
+                const res = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, phone, role })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data));
+                    alert(role === 'traveler' ? 'Account created successfully!' : 'Account created! Waiting for admin approval.');
+                    window.location.href = role === 'traveler' ? 'traveler-dashboard.html' : 'index.html';
+                } else {
+                    errEl.textContent = data.message;
+                    errEl.classList.remove('hidden');
+                    btn.innerHTML = '<i class="fas fa-rocket"></i> Create My Free Account';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                errEl.textContent = 'Registration failed. Please try again.';
+                errEl.classList.remove('hidden');
+                btn.innerHTML = '<i class="fas fa-rocket"></i> Create My Free Account';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

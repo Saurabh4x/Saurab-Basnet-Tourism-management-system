@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Detail • TourismHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50:'#FFF8F0', 100:'#FFEDD5', 200:'#FED7AA', 400:'#FB923C', 500:'#F97316', 600:'#EA580C', 700:'#C2410C' },
+                        slate: { 850:'#162032', 900:'#0C1222', 950:'#070B14' }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        body: ['"DM Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #070B14; color: #E2E8F0; overflow-x: hidden; }
+
+        .noise::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.15; animation: orbFloat 14s ease-in-out infinite alternate; pointer-events: none; }
+        .orb-1 { width: 600px; height: 600px; background: #F97316; top: -200px; left: -150px; }
+        .orb-2 { width: 500px; height: 500px; background: #0EA5E9; bottom: 10%; right: -100px; animation-delay: -6s; }
+        @keyframes orbFloat { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(35px,-30px) scale(1.08)} 100%{transform:translate(-20px,20px) scale(0.94)} }
+
+        .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+        .glass-light { background: rgba(255,255,255,0.06); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.1); }
+
+        .btn-shimmer { position: relative; overflow: hidden; background: linear-gradient(135deg, #F97316, #EA580C); transition: all 0.3s ease; }
+        .btn-shimmer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%); animation: shimmer 3s ease-in-out infinite; }
+        @keyframes shimmer { 0%{transform:translateX(-100%) rotate(45deg)} 100%{transform:translateX(100%) rotate(45deg)} }
+        .btn-shimmer:hover { transform: scale(1.02); box-shadow: 0 12px 40px -10px rgba(249,115,22,0.5); }
+
+        .btn-ghost { border: 1px solid rgba(255,255,255,0.15); background: transparent; transition: all 0.3s ease; }
+        .btn-ghost:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.3); }
+
+        .card-lift { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s cubic-bezier(0.22,1,0.36,1); }
+        .card-lift:hover { transform: translateY(-4px); box-shadow: 0 20px 50px -15px rgba(0,0,0,0.4); }
+
+        .img-zoom { transition: transform 0.7s cubic-bezier(0.22,1,0.36,1); }
+        .group:hover .img-zoom { transform: scale(1.05); }
+
+        input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 2px rgba(249,115,22,0.4); border-color: rgba(249,115,22,0.5) !important; }
+
+        .star-interactive { cursor: pointer; transition: all 0.15s ease; }
+        .star-interactive:hover { transform: scale(1.2); }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        .fade-in { opacity: 0; transform: translateY(20px); animation: fadeIn 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+        .fade-in-d1 { animation-delay: 0.1s; }
+        .fade-in-d2 { animation-delay: 0.2s; }
+        .fade-in-d3 { animation-delay: 0.3s; }
+        .fade-in-d4 { animation-delay: 0.4s; }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        .gallery-thumb { transition: all 0.3s ease; border: 2px solid transparent; opacity: 0.5; }
+        .gallery-thumb.active, .gallery-thumb:hover { border-color: rgba(249,115,22,0.6); opacity: 1; }
+
+        .info-chip { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 1rem; padding: 0.75rem 1.25rem; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0C1222; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb, .btn-shimmer::after { animation: none !important; }
+            .fade-in { opacity: 1; transform: none; animation: none; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .card-lift:hover { transform: none; }
+            .img-zoom { transition: none; }
+        }
+    </style>
+</head>
+<body class="noise">
+    <!-- Background Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-500" id="site-header">
+        <div class="mx-auto max-w-7xl px-6 py-4">
+            <nav class="glass-light rounded-2xl px-6 py-3 flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <i class="fas fa-compass text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold font-display text-white">Tourism<span class="text-brand-400">Hub</span></span>
+                </a>
+                <a href="index.html" class="btn-ghost text-slate-300 text-sm px-4 py-2 rounded-xl flex items-center gap-2">
+                    <i class="fas fa-arrow-left text-xs"></i> Back to Home
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 pt-28 pb-20">
+        <div class="max-w-7xl mx-auto px-6">
+
+            <!-- Hotel Info Section -->
+            <div id="hotel-info" class="fade-in"></div>
+
+            <!-- Booking Bar (Sticky on desktop) -->
+            <div id="booking-bar" class="fade-in fade-in-d3 mt-8 glass-light rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-6 z-30">
+                <div class="flex items-center gap-6 text-sm">
+                    <div>
+                        <span class="text-slate-500 text-xs uppercase tracking-wider block">Price per night</span>
+                        <span id="bar-price" class="text-2xl font-bold text-white">--</span>
+                    </div>
+                    <div class="w-px h-10 bg-white/10 hidden sm:block"></div>
+                    <div>
+                        <span class="text-slate-500 text-xs uppercase tracking-wider block">Availability</span>
+                        <span id="bar-rooms" class="text-lg font-semibold text-emerald-400">--</span>
+                    </div>
+                </div>
+                <button id="book-btn" class="btn-shimmer text-white font-semibold px-10 py-4 rounded-2xl flex items-center gap-2 text-sm w-full sm:w-auto justify-center">
+                    <i class="fas fa-bookmark"></i> Book Now
+                </button>
+            </div>
+
+            <!-- Reviews Section -->
+            <section class="reveal mt-16">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-1 h-8 bg-gradient-to-b from-brand-400 to-brand-600 rounded-full"></div>
+                    <div>
+                        <h3 class="font-display text-3xl font-bold text-white">Guest Reviews</h3>
+                        <p class="text-sm text-slate-500 mt-1">What people are saying about this property</p>
+                    </div>
+                </div>
+
+                <div id="reviews-list" class="space-y-4 mb-10"></div>
+
+                <!-- Add Review Form -->
+                <div class="glass-light rounded-3xl p-8">
+                    <h4 class="font-semibold text-white text-lg mb-6 flex items-center gap-2">
+                        <i class="fas fa-pen-to-square text-brand-400"></i> Write a Review
+                    </h4>
+                    <form id="add-review" class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-3 uppercase tracking-wider">Your Rating</label>
+                            <div id="star-rating" class="flex gap-2" role="radiogroup" aria-label="Rating">
+                                <button type="button" class="star-interactive text-slate-700 text-2xl" data-val="1" aria-label="1 star"><i class="fas fa-star"></i></button>
+                                <button type="button" class="star-interactive text-slate-700 text-2xl" data-val="2" aria-label="2 stars"><i class="fas fa-star"></i></button>
+                                <button type="button" class="star-interactive text-slate-700 text-2xl" data-val="3" aria-label="3 stars"><i class="fas fa-star"></i></button>
+                                <button type="button" class="star-interactive text-slate-700 text-2xl" data-val="4" aria-label="4 stars"><i class="fas fa-star"></i></button>
+                                <button type="button" class="star-interactive text-slate-700 text-2xl" data-val="5" aria-label="5 stars"><i class="fas fa-star"></i></button>
+                            </div>
+                            <input type="hidden" id="rating" min="1" max="5" value="">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Your Comment</label>
+                            <textarea id="comment" rows="3" placeholder="Share your experience..."
+                                      class="w-full px-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="btn-shimmer text-white font-semibold px-8 py-3.5 rounded-2xl flex items-center gap-2 text-sm">
+                            <i class="fas fa-paper-plane"></i> Submit Review
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-white/5">
+        <div class="container mx-auto px-6 py-12 text-center">
+            <div class="flex items-center justify-center gap-3 mb-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                    <i class="fas fa-compass text-white text-sm"></i>
+                </div>
+                <span class="text-lg font-bold font-display text-white">Tourism<span class="text-brand-400">Hub</span></span>
+            </div>
+            <p class="text-xs text-slate-600">Tourism Management System &copy; 2025 &bull; Saurab Basnet &bull; London Metropolitan University</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+        const id = new URLSearchParams(window.location.search).get('id');
+
+        if (!id) window.location.href = 'index.html';
+
+        // === Star Rating Interactive Component ===
+        let selectedRating = 0;
+        const starButtons = document.querySelectorAll('#star-rating .star-interactive');
+        const ratingInput = document.getElementById('rating');
+
+        starButtons.forEach(btn => {
+            btn.addEventListener('mouseenter', () => highlightStars(parseInt(btn.dataset.val)));
+            btn.addEventListener('mouseleave', () => highlightStars(selectedRating));
+            btn.addEventListener('click', () => {
+                selectedRating = parseInt(btn.dataset.val);
+                ratingInput.value = selectedRating;
+                highlightStars(selectedRating);
+            });
+        });
+
+        function highlightStars(count) {
+            starButtons.forEach(btn => {
+                const val = parseInt(btn.dataset.val);
+                btn.classList.toggle('text-brand-400', val <= count);
+                btn.classList.toggle('text-slate-700', val > count);
+            });
+        }
+
+        // === Load Hotel ===
+        async function loadHotel() {
+            const res = await fetch(`${API_BASE}/hotels/${id}`);
+            const hotel = await res.json();
+
+            // Build gallery HTML
+            const images = hotel.images && hotel.images.length > 0 ? hotel.images : ['https://images.pexels.com/photos/2506988/pexels-photo-2506988.jpeg'];
+            const mainImg = images[0];
+            const thumbs = images.slice(0, 5);
+
+            document.getElementById('hotel-info').innerHTML = `
+                <!-- Gallery -->
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-8">
+                    <div class="lg:col-span-3 group relative rounded-3xl overflow-hidden h-72 sm:h-96 lg:h-[480px]">
+                        <img id="main-image" src="${mainImg}" alt="${hotel.name}" class="w-full h-full object-cover img-zoom" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+                        ${images.length > 1 ? `<div class="absolute bottom-4 right-4 glass rounded-xl px-4 py-2 text-sm text-white font-medium"><i class="fas fa-images mr-2 text-brand-400"></i>${images.length} photos</div>` : ''}
+                    </div>
+                    <div class="lg:col-span-2 grid grid-cols-2 gap-4 h-72 sm:h-96 lg:h-[480px]">
+                        ${thumbs.map((img, i) => `
+                            <div class="relative rounded-2xl overflow-hidden cursor-pointer gallery-thumb ${i === 0 ? 'active' : ''}" onclick="switchImage('${img}', this)">
+                                <img src="${img}" alt="Gallery ${i+1}" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Hotel Details -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2">
+                        <div class="flex flex-wrap items-center gap-3 mb-4">
+                            <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/20 uppercase tracking-wider">Hotel</span>
+                            <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                                <i class="fas fa-check-circle mr-1"></i> Verified Property
+                            </span>
+                        </div>
+                        <h1 class="font-display text-4xl sm:text-5xl font-bold text-white leading-tight mb-4">${hotel.name}</h1>
+                        <div class="flex items-center gap-2 text-slate-400 mb-6">
+                            <i class="fas fa-location-dot text-brand-400 text-sm"></i>
+                            <span class="text-base">${hotel.location}</span>
+                        </div>
+                        <p class="text-slate-400 leading-relaxed text-base mb-8">${hotel.description || 'No description available for this property.'}</p>
+
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="info-chip text-center">
+                                <i class="fas fa-tag text-brand-400 text-lg mb-2 block"></i>
+                                <p class="text-white font-bold text-lg">$${hotel.pricePerNight}</p>
+                                <p class="text-slate-500 text-xs">Per Night</p>
+                            </div>
+                            <div class="info-chip text-center">
+                                <i class="fas fa-door-open text-brand-400 text-lg mb-2 block"></i>
+                                <p class="text-white font-bold text-lg">${hotel.roomsAvailable}</p>
+                                <p class="text-slate-500 text-xs">Rooms Left</p>
+                            </div>
+                            <div class="info-chip text-center">
+                                <i class="fas fa-user-shield text-brand-400 text-lg mb-2 block"></i>
+                                <p class="text-white font-semibold text-sm truncate">${hotel.hotelOwner?.name || 'N/A'}</p>
+                                <p class="text-slate-500 text-xs">Property Owner</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar card -->
+                    <div class="glass rounded-3xl p-8 h-fit lg:sticky lg:top-28">
+                        <div class="text-center mb-6">
+                            <p class="text-slate-500 text-xs uppercase tracking-wider mb-1">Starting from</p>
+                            <p class="text-4xl font-bold text-white">$${hotel.pricePerNight}<span class="text-base font-normal text-slate-500">/night</span></p>
+                        </div>
+                        <div class="space-y-3 text-sm mb-6">
+                            <div class="flex justify-between items-center py-2 border-b border-white/5">
+                                <span class="text-slate-400">Location</span>
+                                <span class="text-white font-medium">${hotel.location}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-white/5">
+                                <span class="text-slate-400">Rooms Available</span>
+                                <span class="${hotel.roomsAvailable > 0 ? 'text-emerald-400' : 'text-red-400'} font-medium">${hotel.roomsAvailable > 0 ? hotel.roomsAvailable + ' left' : 'Sold Out'}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2">
+                                <span class="text-slate-400">Listed by</span>
+                                <span class="text-white font-medium">${hotel.hotelOwner?.name || 'N/A'}</span>
+                            </div>
+                        </div>
+                        <button onclick="document.getElementById('book-btn').click()" class="btn-shimmer w-full text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 text-sm">
+                            <i class="fas fa-calendar-check"></i> Reserve This Hotel
+                        </button>
+                        <p class="text-center text-xs text-slate-600 mt-3">Free cancellation up to 24h before check-in</p>
+                    </div>
+                </div>
+            `;
+
+            // Update sticky bar
+            document.getElementById('bar-price').textContent = '$' + hotel.pricePerNight;
+            document.getElementById('bar-rooms').textContent = hotel.roomsAvailable > 0 ? hotel.roomsAvailable + ' rooms left' : 'Sold Out';
+            document.getElementById('bar-rooms').className = hotel.roomsAvailable > 0 ? 'text-lg font-semibold text-emerald-400' : 'text-lg font-semibold text-red-400';
+
+            // Wire up book button
+            if (token) {
+                document.getElementById('book-btn').onclick = () => bookHotel(id, hotel);
+            } else {
+                document.getElementById('book-btn').onclick = () => window.location.href = 'login.html';
+            }
+        }
+
+        // Image gallery switcher
+        function switchImage(src, thumbEl) {
+            document.getElementById('main-image').src = src;
+            document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+            if (thumbEl) thumbEl.classList.add('active');
+        }
+
+        async function bookHotel(id, details) {
+            const btn = document.getElementById('book-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+            btn.disabled = true;
+            try {
+                await fetch(`${API_BASE}/bookings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ type: 'hotel', itemId: id })
+                });
+                alert('Booked!');
+                window.location.href = 'bookings.html';
+            } catch (err) {
+                alert('Booking failed. Please try again.');
+                btn.innerHTML = '<i class="fas fa-bookmark"></i> Book Now';
+                btn.disabled = false;
+            }
+        }
+
+        async function loadReviews() {
+            const res = await fetch(`${API_BASE}/reviews/hotel/${id}`);
+            const data = await res.json();
+            const list = document.getElementById('reviews-list');
+
+            if (!data || data.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-12 text-slate-500">
+                        <i class="fas fa-comment-slash text-3xl mb-3 block"></i>
+                        <p>No reviews yet. Be the first to share your experience!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = data.map(r => `
+                <div class="glass rounded-2xl p-6 card-lift">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500/20 to-brand-600/5 border border-brand-500/15 flex items-center justify-center text-brand-400 text-sm font-bold">
+                                ${r.user?.name ? r.user.name.charAt(0).toUpperCase() : '?'}
+                            </div>
+                            <div>
+                                <p class="font-semibold text-white text-sm">${r.user?.name || 'Anonymous'}</p>
+                                <p class="text-xs text-slate-600">Verified Guest</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-0.5">
+                            ${Array.from({length: 5}, (_, i) => `<i class="fas fa-star text-xs ${i < r.rating ? 'text-brand-400' : 'text-slate-800'}"></i>`).join('')}
+                        </div>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">${r.comment}</p>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('add-review').addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!token) return alert('Login to review');
+            if (!ratingInput.value) { alert('Please select a rating'); return; }
+            const body = {
+                itemType: 'hotel',
+                itemId: id,
+                rating: ratingInput.value,
+                comment: document.getElementById('comment').value
+            };
+            try {
+                await fetch(`${API_BASE}/reviews`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(body)
+                });
+                // Reset form
+                selectedRating = 0;
+                ratingInput.value = '';
+                highlightStars(0);
+                document.getElementById('comment').value = '';
+                loadReviews();
+            } catch (err) {
+                alert('Failed to submit review. Please try again.');
+            }
+        });
+
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Header scroll behavior
+        const header = document.getElementById('site-header');
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY;
+            if (y > 50) {
+                header.style.transform = y > lastScroll && y > 300 ? 'translateY(-100%)' : 'translateY(0)';
+            } else {
+                header.style.transform = 'translateY(0)';
+            }
+            lastScroll = y;
+        }, { passive: true });
+
+        loadHotel();
+        loadReviews();
+    </script>
+</body>
+</html>

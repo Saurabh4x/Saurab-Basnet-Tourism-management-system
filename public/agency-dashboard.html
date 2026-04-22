@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agency Dashboard • TourismHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50:'#FFF8F0', 100:'#FFEDD5', 200:'#FED7AA', 400:'#FB923C', 500:'#F97316', 600:'#EA580C', 700:'#C2410C' },
+                        teal: { 450:'#2DD4BF' },
+                        slate: { 850:'#162032', 900:'#0C1222', 950:'#070B14' }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        body: ['"DM Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #070B14; color: #E2E8F0; overflow-x: hidden; }
+
+        .noise::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .orb { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.12; animation: orbFloat 14s ease-in-out infinite alternate; pointer-events: none; z-index: 0; }
+        .orb-1 { width: 600px; height: 600px; background: #14B8A6; top: -200px; left: -150px; }
+        .orb-2 { width: 500px; height: 500px; background: #F97316; bottom: -150px; right: -100px; animation-delay: -6s; }
+        .orb-3 { width: 350px; height: 350px; background: #8B5CF6; top: 50%; left: 50%; animation-delay: -10s; }
+        @keyframes orbFloat { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(35px,-30px) scale(1.1)} 100%{transform:translate(-20px,20px) scale(0.93)} }
+
+        .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.06); }
+        .glass-light { background: rgba(255,255,255,0.06); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); }
+        .glass-teal { background: rgba(20,184,166,0.06); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(20,184,166,0.12); }
+
+        .card-lift { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s cubic-bezier(0.22,1,0.36,1); }
+        .card-lift:hover { transform: translateY(-6px); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08); }
+
+        .btn-shimmer { position: relative; overflow: hidden; background: linear-gradient(135deg, #14B8A6, #0D9488); transition: all 0.3s ease; }
+        .btn-shimmer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%); animation: shimmer 3s ease-in-out infinite; }
+        @keyframes shimmer { 0%{transform:translateX(-100%) rotate(45deg)} 100%{transform:translateX(100%) rotate(45deg)} }
+        .btn-shimmer:hover { transform: scale(1.02); box-shadow: 0 10px 40px -10px rgba(20,184,166,0.4); }
+
+        .btn-brand { position: relative; overflow: hidden; background: linear-gradient(135deg, #F97316, #EA580C); transition: all 0.3s ease; }
+        .btn-brand::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%); animation: shimmer 3s ease-in-out infinite; }
+        .btn-brand:hover { transform: scale(1.02); box-shadow: 0 10px 40px -10px rgba(249,115,22,0.4); }
+
+        .btn-ghost { border: 1px solid rgba(255,255,255,0.12); background: transparent; transition: all 0.3s ease; }
+        .btn-ghost:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.25); }
+
+        input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 2px rgba(20,184,166,0.35); border-color: rgba(20,184,166,0.5) !important; }
+        textarea { resize: vertical; }
+
+        .stat-card { position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 100%; height: 100%; border-radius: 50%; opacity: 0.06; transition: opacity 0.4s ease; }
+        .stat-card:hover::before { opacity: 0.1; }
+        .stat-card-teal::before { background: #14B8A6; }
+        .stat-card-brand::before { background: #F97316; }
+        .stat-card-violet::before { background: #8B5CF6; }
+        .stat-card-amber::before { background: #F59E0B; }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        .img-zoom { transition: transform 0.6s cubic-bezier(0.22,1,0.36,1); }
+        .group:hover .img-zoom { transform: scale(1.06); }
+
+        .bar-animate { animation: barGrow 1s cubic-bezier(0.22,1,0.36,1) forwards; transform-origin: bottom; }
+        @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0C1222; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb, .btn-shimmer::after, .btn-brand::after, .bar-animate { animation: none !important; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .card-lift:hover { transform: none; }
+            .img-zoom { transition: none; }
+        }
+    </style>
+</head>
+<body class="noise">
+    <!-- Background Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-50">
+        <div class="mx-auto max-w-7xl px-6 py-4">
+            <nav class="glass-light rounded-2xl px-5 py-3 flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <i class="fas fa-compass text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold font-display text-white">Tourism<span class="text-teal-400">Hub</span></span>
+                </a>
+                <div class="hidden sm:flex items-center gap-1">
+                    <a href="index.html" class="text-sm text-slate-400 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5 flex items-center gap-2">
+                        <i class="fas fa-home text-xs"></i> Home
+                    </a>
+                    <a href="bookings.html" class="text-sm text-slate-400 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5 flex items-center gap-2">
+                        <i class="fas fa-ticket text-xs"></i> Bookings
+                    </a>
+                    <a href="profile.html" class="text-sm text-slate-400 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5 flex items-center gap-2">
+                        <i class="fas fa-user text-xs"></i> Profile
+                    </a>
+                    <button onclick="logout()" class="ml-2 text-sm text-slate-500 hover:text-red-400 transition px-3 py-2 rounded-xl hover:bg-red-500/10" aria-label="Logout">
+                        <i class="fas fa-right-from-bracket"></i>
+                    </button>
+                </div>
+                <!-- Mobile menu -->
+                <div class="flex sm:hidden items-center gap-2">
+                    <a href="bookings.html" class="text-slate-400 hover:text-white p-2"><i class="fas fa-ticket"></i></a>
+                    <a href="profile.html" class="text-slate-400 hover:text-white p-2"><i class="fas fa-user"></i></a>
+                    <button onclick="logout()" class="text-slate-500 hover:text-red-400 p-2" aria-label="Logout"><i class="fas fa-right-from-bracket"></i></button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="relative z-10 pt-28 pb-20">
+        <div class="max-w-7xl mx-auto px-6">
+
+            <!-- WELCOME BANNER -->
+            <section class="reveal glass-teal rounded-3xl p-8 sm:p-12 mb-10 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-80 h-80 bg-teal-500/10 rounded-full blur-[80px]"></div>
+                <div class="absolute bottom-0 left-1/3 w-60 h-60 bg-brand-500/8 rounded-full blur-[60px]"></div>
+                <div class="relative flex flex-col lg:flex-row gap-10 items-center">
+                    <div class="lg:w-3/5">
+                        <div class="inline-flex items-center gap-2 bg-teal-500/10 border border-teal-500/15 rounded-full px-4 py-1.5 mb-6 text-xs text-teal-300 font-medium">
+                            <i class="fas fa-suitcase-rolling"></i> Agency Dashboard
+                        </div>
+                        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
+                            Welcome back, <span id="agency-name" class="bg-gradient-to-r from-teal-400 to-brand-400 bg-clip-text text-transparent"></span>
+                        </h1>
+                        <p class="text-lg text-slate-400 max-w-lg mb-8">Manage your tour packages, track bookings, and grow your travel business — all from one place.</p>
+                        <button onclick="document.getElementById('add-package-form').scrollIntoView({behavior:'smooth'})" class="btn-shimmer text-white font-semibold px-8 py-4 rounded-2xl inline-flex items-center gap-2 text-sm">
+                            <i class="fas fa-plus"></i> Add New Package
+                        </button>
+                    </div>
+                    <div class="lg:w-2/5 w-full">
+                        <div class="glass rounded-3xl p-8 text-center">
+                            <i class="fas fa-chart-line text-4xl text-teal-400 mb-4 block"></i>
+                            <p class="text-4xl font-bold text-white font-display">$2,84,500</p>
+                            <p class="text-sm text-slate-500 mt-1">Revenue this month</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STATS ROW -->
+            <section class="reveal grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+                <div class="stat-card stat-card-teal glass rounded-2xl p-6 card-lift">
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/15 flex items-center justify-center text-teal-400 mb-4">
+                        <i class="fas fa-box text-sm"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-white">7</p>
+                    <p class="text-xs text-slate-500 mt-1">Live Packages</p>
+                </div>
+                <div class="stat-card stat-card-brand glass rounded-2xl p-6 card-lift">
+                    <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/15 flex items-center justify-center text-brand-400 mb-4">
+                        <i class="fas fa-users text-sm"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-white">142</p>
+                    <p class="text-xs text-slate-500 mt-1">Bookings Received</p>
+                </div>
+                <div class="stat-card stat-card-violet glass rounded-2xl p-6 card-lift">
+                    <div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/15 flex items-center justify-center text-violet-400 mb-4">
+                        <i class="fas fa-eye text-sm"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-white">2.8K</p>
+                    <p class="text-xs text-slate-500 mt-1">Profile Views</p>
+                </div>
+                <div class="stat-card stat-card-amber glass rounded-2xl p-6 card-lift">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/15 flex items-center justify-center text-amber-400 mb-4">
+                        <i class="fas fa-star text-sm"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-white">4.8</p>
+                    <p class="text-xs text-slate-500 mt-1">Average Rating</p>
+                </div>
+            </section>
+
+            <!-- ADD PACKAGE FORM -->
+            <section id="add-package-form" class="reveal glass-light rounded-3xl p-6 sm:p-10 mb-14">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-500/10 border border-teal-500/15 flex items-center justify-center text-teal-400">
+                        <i class="fas fa-plus text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-white">Publish a New Tour Package</h2>
+                        <p class="text-sm text-slate-500">Fill in the details to go live instantly</p>
+                    </div>
+                </div>
+                <form id="add-package-form-inner" class="space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Package Title</label>
+                            <input id="title" placeholder="e.g. Annapurna Base Camp Trek" required
+                                   class="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Destination</label>
+                            <input id="destination" placeholder="e.g. Pokhara, Nepal" required
+                                   class="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Price per Person (USD)</label>
+                            <div class="relative">
+                                <i class="fas fa-dollar-sign absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input id="price" type="number" placeholder="0" required
+                                       class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Available Seats</label>
+                            <div class="relative">
+                                <i class="fas fa-chair absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input id="seatsAvailable" type="number" placeholder="0" required
+                                       class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Duration</label>
+                            <div class="relative">
+                                <i class="fas fa-clock absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input id="duration" placeholder="e.g. 7 Days / 6 Nights"
+                                       class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Cover Image URL</label>
+                            <div class="relative">
+                                <i class="fas fa-image absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 text-sm"></i>
+                                <input id="images" placeholder="https://example.com/photo.jpg"
+                                       class="w-full pl-11 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Description & Itinerary</label>
+                        <textarea id="description" placeholder="Full description, day-by-day itinerary, inclusions, exclusions..."
+                                  class="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder:text-slate-600 text-sm h-36"></textarea>
+                    </div>
+                    <button type="submit" id="publish-btn" class="btn-shimmer w-full text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 text-sm">
+                        <i class="fas fa-rocket"></i> Publish This Package Live
+                    </button>
+                </form>
+            </section>
+
+            <!-- MY PACKAGES -->
+            <section class="reveal mb-14">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/15 flex items-center justify-center text-brand-400">
+                            <i class="fas fa-boxes-stacked text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-2xl font-bold text-white">Your Live Packages</h2>
+                            <p class="text-sm text-slate-500">Manage, edit, or remove your listings</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="packages-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                <div id="no-packages" class="hidden text-center py-16 glass rounded-3xl">
+                    <i class="fas fa-box-open text-5xl text-slate-700 mb-4 block"></i>
+                    <p class="text-slate-500 text-lg">No packages yet. Create your first one above!</p>
+                </div>
+            </section>
+
+            <!-- BOTTOM GRID: Recent Bookings + Performance -->
+            <section class="reveal grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Recent Bookings -->
+                <div class="glass-light rounded-3xl p-6 sm:p-8">
+                    <div class="flex items-center gap-4 mb-8">
+                        <div class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/15 flex items-center justify-center text-teal-400">
+                            <i class="fas fa-receipt text-sm"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white">Recent Bookings</h3>
+                    </div>
+                    <div id="agency-recent-bookings" class="space-y-4">
+                        <div class="flex items-center gap-4 p-4 glass rounded-2xl">
+                            <div class="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center text-teal-400 flex-shrink-0">
+                                <i class="fas fa-user text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-white truncate">Sarah Patel</p>
+                                <p class="text-xs text-slate-500">Annapurna Trek &bull; 2 seats</p>
+                            </div>
+                            <span class="text-xs font-medium px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/15 flex-shrink-0">Confirmed</span>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 glass rounded-2xl">
+                            <div class="w-10 h-10 rounded-xl bg-brand-500/10 flex items-center justify-center text-brand-400 flex-shrink-0">
+                                <i class="fas fa-user text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-white truncate">Mike Johnson</p>
+                                <p class="text-xs text-slate-500">Pokhara Tour &bull; 4 seats</p>
+                            </div>
+                            <span class="text-xs font-medium px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/15 flex-shrink-0">Pending</span>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 glass rounded-2xl">
+                            <div class="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center text-teal-400 flex-shrink-0">
+                                <i class="fas fa-user text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-white truncate">Anita Gurung</p>
+                                <p class="text-xs text-slate-500">Chitwan Safari &bull; 1 seat</p>
+                            </div>
+                            <span class="text-xs font-medium px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/15 flex-shrink-0">Confirmed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Chart -->
+                <div class="glass-light rounded-3xl p-6 sm:p-8">
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/15 flex items-center justify-center text-brand-400">
+                                <i class="fas fa-chart-bar text-sm"></i>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white">Monthly Performance</h3>
+                        </div>
+                        <span class="text-xs text-slate-500 bg-white/5 px-3 py-1.5 rounded-lg">Last 8 months</span>
+                    </div>
+                    <!-- Bar chart mock -->
+                    <div class="flex items-end justify-between gap-3 h-52 mb-4 px-2">
+                        <div class="flex-1 flex flex-col items-center gap-2">
+                            <div class="w-full rounded-t-lg bg-teal-500/20 bar-animate" style="height:35%; animation-delay:0s"></div>
+                            <span class="text-[10px] text-slate-600">Jan</span>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center gap-2">
+                            <div class="w-full rounded-t-lg bg-teal-500/30 bar-animate" style="height:50%; animation-delay:0.1s"></div>
+                            <span class="text-[10px] text-slate-600">Feb</span>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center gap-2">
+                            <div class="w-full rounded-t-lg bg-teal-500/25 bar-animate" style="height:42%; animation-delay:0.2s"></div>
+                            <span class="text-[10px] text-slate-600">Mar</span>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center gap-2">
+                            <div class="w-full rounded-t-lg bg-teal-500/40 bar-animate" style="height:65%; animation-delay:0.3s"></div>
+                            <span class="text-[10px] text-slate-600">Apr</span>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center gap-2">
+                            <div class="w-full rounded-t-lg bg-teal-500/35 bar-animate" style="height:55%; animation-delay:0.4s"></div>
+                            <span class="text-[10px] text-slate-600">May</span>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center gap-2">
+                            <div class="w-full rounded-t-lg bg-brand-500/50 bar-animate" style="height:80%; animation-delay:0.5s"></div>
+                            <span class="text-[10px] text-slate-600">Jun</span>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center gap-2">
+                            <div class="w-full rounded-t-lg bg-brand-500/60 bar-animate" style="height:90%; animation-delay:0.6s"></div>
+                            <span class="text-[10px] text-slate-600">Jul</span>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center gap-2">
+                            <div class="w-full rounded-t-lg bg-gradient-to-t from-brand-500/70 to-teal-500/50 bar-animate" style="height:100%; animation-delay:0.7s"></div>
+                            <span class="text-[10px] text-slate-600">Aug</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                        <div>
+                            <p class="text-xs text-slate-500">Total earnings this month</p>
+                            <p class="text-lg font-bold text-white">$2,84,500</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs text-emerald-400">
+                            <i class="fas fa-arrow-trend-up"></i> +18.5% vs last month
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-10 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center">
+                    <i class="fas fa-compass text-white text-xs"></i>
+                </div>
+                <span class="text-sm font-bold text-slate-400">Tourism Management System</span>
+            </div>
+            <p class="text-xs text-slate-600">Final Year Project &bull; Saurab Basnet &bull; London Metropolitan University</p>
+        </div>
+    </footer>
+
+    <script>
+        // === BACKEND LOGIC (100% preserved) ===
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!token || user.role !== 'agency') window.location.href = 'login.html';
+
+        document.getElementById('agency-name').textContent = user.name;
+
+        async function loadPackages() {
+            const res = await fetch(`${API_BASE}/packages`, { headers: { Authorization: `Bearer ${token}` } });
+            const data = await res.json();
+            const myPkgs = data.filter(p => p.agency._id === user._id);
+            const list = document.getElementById('packages-list');
+            const noPkgs = document.getElementById('no-packages');
+
+            if (myPkgs.length === 0) {
+                list.innerHTML = '';
+                noPkgs.classList.remove('hidden');
+                return;
+            }
+            noPkgs.classList.add('hidden');
+            list.innerHTML = myPkgs.map(pkg => `
+                <div class="group glass rounded-3xl overflow-hidden card-lift">
+                    <div class="relative h-44 overflow-hidden">
+                        <img src="${pkg.images?.[0] || 'https://images.pexels.com/photos/2662116/pexels-photo-2662116.jpeg'}" alt="${pkg.title}" class="w-full h-full object-cover img-zoom" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-4 right-4 flex justify-between items-end">
+                            <span class="text-xl font-bold text-white">$${pkg.price}</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full ${pkg.seatsAvailable > 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/20 text-red-400 border border-red-500/20'}">${pkg.seatsAvailable} seats</span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-lg font-bold text-white mb-1 line-clamp-1">${pkg.title}</h3>
+                        <div class="flex items-center gap-2 text-slate-500 text-xs mb-4">
+                            <i class="fas fa-location-dot text-teal-400"></i>
+                            <span>${pkg.destination}</span>
+                            ${pkg.duration ? '<span class="text-slate-700">&bull;</span><span>' + pkg.duration + '</span>' : ''}
+                        </div>
+                        <p class="text-sm text-slate-500 line-clamp-2 mb-5">${pkg.description || 'No description provided.'}</p>
+                        <div class="flex gap-3">
+                            <button onclick="editPackage('${pkg._id}')" class="flex-1 py-3 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/15 text-amber-400 rounded-xl text-sm font-medium transition flex items-center justify-center gap-1.5">
+                                <i class="fas fa-pen-to-square text-xs"></i> Edit
+                            </button>
+                            <button onclick="deletePackage('${pkg._id}')" class="flex-1 py-3 bg-red-500/10 hover:bg-red-500/20 border border-red-500/15 text-red-400 rounded-xl text-sm font-medium transition flex items-center justify-center gap-1.5">
+                                <i class="fas fa-trash-can text-xs"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Form submit — note: original used id="add-package-form" on the <form>,
+        // but we wrapped in a section with that id. Using inner form id instead.
+        document.getElementById('add-package-form-inner').addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('publish-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publishing...';
+            btn.disabled = true;
+
+            const body = {
+                title: document.getElementById('title').value,
+                destination: document.getElementById('destination').value,
+                price: +document.getElementById('price').value,
+                seatsAvailable: +document.getElementById('seatsAvailable').value,
+                description: document.getElementById('description').value
+            };
+
+            // Include optional fields if filled
+            const dur = document.getElementById('duration').value;
+            if (dur) body.duration = dur;
+            const img = document.getElementById('images').value;
+            if (img) body.images = [img];
+
+            await fetch(`${API_BASE}/packages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify(body)
+            });
+
+            btn.innerHTML = '<i class="fas fa-check"></i> Published!';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-rocket"></i> Publish This Package Live';
+                btn.disabled = false;
+            }, 1500);
+
+            document.getElementById('add-package-form-inner').reset();
+            loadPackages();
+        });
+
+        async function editPackage(id) {
+            const title = prompt('New title?');
+            if (title) {
+                await fetch(`${API_BASE}/packages/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                    body: JSON.stringify({ title })
+                });
+                loadPackages();
+            }
+        }
+
+        async function deletePackage(id) {
+            if (confirm('Delete this package?')) {
+                await fetch(`${API_BASE}/packages/${id}`, {
+                    method: 'DELETE',
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                loadPackages();
+            }
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+        // === VISUAL ENHANCEMENTS ===
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        initScrollReveal();
+        loadPackages();
+    </script>
+</body>
+</html>

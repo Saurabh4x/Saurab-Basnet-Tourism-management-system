@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings • TourismHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50:'#FFF8F0', 100:'#FFEDD5', 200:'#FED7AA', 400:'#FB923C', 500:'#F97316', 600:'#EA580C', 700:'#C2410C' },
+                        slate: { 850:'#162032', 900:'#0C1222', 950:'#070B14' }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        body: ['"DM Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #070B14; color: #E2E8F0; overflow-x: hidden; }
+
+        .noise::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .orb { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.15; animation: orbFloat 14s ease-in-out infinite alternate; pointer-events: none; z-index: 0; }
+        .orb-1 { width: 500px; height: 500px; background: #F97316; top: -100px; right: -100px; }
+        .orb-2 { width: 400px; height: 400px; background: #0EA5E9; bottom: 10%; left: -80px; animation-delay: -6s; }
+        @keyframes orbFloat { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-20px) scale(1.06)} 100%{transform:translate(-15px,15px) scale(0.95)} }
+
+        .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+        .glass-light { background: rgba(255,255,255,0.06); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.1); }
+
+        .btn-shimmer { position: relative; overflow: hidden; background: linear-gradient(135deg, #F97316, #EA580C); transition: all 0.3s ease; }
+        .btn-shimmer::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%); animation: shimmer 3s ease-in-out infinite; }
+        @keyframes shimmer { 0%{transform:translateX(-100%) rotate(45deg)} 100%{transform:translateX(100%) rotate(45deg)} }
+        .btn-shimmer:hover { transform: scale(1.03); box-shadow: 0 10px 40px -10px rgba(249,115,22,0.5); }
+
+        .btn-ghost { border: 1px solid rgba(255,255,255,0.15); background: transparent; transition: all 0.3s ease; }
+        .btn-ghost:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.3); }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Table row hover */
+        .booking-row { transition: background 0.2s ease; }
+        .booking-row:hover { background: rgba(255,255,255,0.03); }
+
+        /* Status badge variants */
+        .badge-confirmed { background: rgba(34,197,94,0.12); color: #4ADE80; border: 1px solid rgba(34,197,94,0.2); }
+        .badge-pending { background: rgba(234,179,8,0.12); color: #FACC15; border: 1px solid rgba(234,179,8,0.2); }
+        .badge-cancelled { background: rgba(239,68,68,0.12); color: #F87171; border: 1px solid rgba(239,68,68,0.2); }
+
+        /* FAQ accordion */
+        details { border-bottom: 1px solid rgba(255,255,255,0.06); }
+        details summary { list-style: none; cursor: pointer; transition: color 0.2s ease; }
+        details summary::-webkit-details-marker { display: none; }
+        details summary::after { content: '\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 0.7rem; transition: transform 0.3s ease; float: right; color: #64748B; margin-top: 4px; }
+        details[open] summary::after { transform: rotate(180deg); }
+        details[open] summary { color: #FB923C; }
+        details[open] .faq-answer { animation: faqOpen 0.3s ease forwards; }
+        @keyframes faqOpen { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Tip card hover */
+        .tip-card { transition: all 0.3s ease; }
+        .tip-card:hover { background: rgba(255,255,255,0.05); transform: translateX(4px); }
+
+        /* Empty state */
+        .empty-state i { animation: emptyBounce 2s ease-in-out infinite; }
+        @keyframes emptyBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+        /* Type icon container */
+        .type-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0C1222; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb, .btn-shimmer::after, .empty-state i { animation: none !important; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .tip-card:hover { transform: none; }
+            details[open] .faq-answer { animation: none; }
+        }
+    </style>
+</head>
+<body class="noise">
+    <!-- Background Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-50">
+        <div class="mx-auto max-w-7xl px-6 py-4">
+            <nav class="glass-light rounded-2xl px-6 py-3 flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <i class="fas fa-compass text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold font-display text-white">Tourism<span class="text-brand-400">Hub</span></span>
+                </a>
+                <div class="flex items-center gap-3">
+                    <a href="index.html" class="text-sm text-slate-400 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5">
+                        <i class="fas fa-home mr-1.5"></i> Home
+                    </a>
+                    <a href="profile.html" class="text-sm text-slate-400 hover:text-white transition px-3 py-2 rounded-xl hover:bg-white/5">
+                        <i class="fas fa-user mr-1.5"></i> Profile
+                    </a>
+                    <button onclick="logout()" class="text-sm text-slate-400 hover:text-red-400 transition px-3 py-2 rounded-xl hover:bg-red-500/10" aria-label="Logout">
+                        <i class="fas fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 max-w-7xl mx-auto px-6 pt-28 pb-20">
+
+        <!-- Page Header -->
+        <div class="reveal mb-12">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-2">
+                <div>
+                    <p class="text-brand-400 font-semibold text-sm tracking-widest uppercase mb-2">Your Reservations</p>
+                    <h1 class="font-display text-4xl sm:text-5xl font-bold text-white">My Bookings</h1>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-slate-500">
+                    <i class="fas fa-circle-info text-xs"></i>
+                    <span>All your confirmed trips and stays in one place</span>
+                </div>
+            </div>
+            <div class="mt-6 h-px bg-gradient-to-r from-brand-500/30 via-white/10 to-transparent"></div>
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="reveal glass rounded-3xl overflow-hidden mb-16">
+            <!-- Desktop Table -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-white/5">
+                            <th class="text-left p-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Type</th>
+                            <th class="text-left p-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Item</th>
+                            <th class="text-left p-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
+                            <th class="text-left p-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-table"></tbody>
+                </table>
+            </div>
+            <!-- Mobile Cards -->
+            <div id="bookings-cards" class="md:hidden divide-y divide-white/5"></div>
+        </div>
+
+        <!-- Two Column Section -->
+        <div class="reveal grid md:grid-cols-2 gap-8 mb-16">
+            <!-- Upcoming Trips -->
+            <div class="glass rounded-3xl p-8">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500/20 to-brand-600/5 border border-brand-500/15 flex items-center justify-center text-brand-400">
+                        <i class="fas fa-plane-departure"></i>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-white">Upcoming Trips</h3>
+                </div>
+                <div id="upcoming-bookings" class="space-y-4"></div>
+            </div>
+
+            <!-- Booking Tips -->
+            <div class="glass rounded-3xl p-8">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500/20 to-brand-600/5 border border-brand-500/15 flex items-center justify-center text-brand-400">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-white">Booking Tips</h3>
+                </div>
+                <div class="space-y-3">
+                    <div class="tip-card flex items-start gap-4 p-4 rounded-2xl cursor-default">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/15 flex items-center justify-center text-sky-400 flex-shrink-0">
+                            <i class="fas fa-envelope text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-white text-sm mb-0.5">Check your email for confirmation</p>
+                            <p class="text-xs text-slate-500 leading-relaxed">Instant confirmation is sent right after you complete a booking.</p>
+                        </div>
+                    </div>
+                    <div class="tip-card flex items-start gap-4 p-4 rounded-2xl cursor-default">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/15 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                            <i class="fas fa-shield-halved text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-white text-sm mb-0.5">Travel insurance recommended</p>
+                            <p class="text-xs text-slate-500 leading-relaxed">Protect your trip from unexpected cancellations or emergencies.</p>
+                        </div>
+                    </div>
+                    <div class="tip-card flex items-start gap-4 p-4 rounded-2xl cursor-default">
+                        <div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/15 flex items-center justify-center text-violet-400 flex-shrink-0">
+                            <i class="fas fa-clock-rotate-left text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-white text-sm mb-0.5">Book early for best prices</p>
+                            <p class="text-xs text-slate-500 leading-relaxed">Prices tend to rise closer to the date. Secure your spot early.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="reveal glass rounded-3xl p-8 sm:p-10">
+            <div class="text-center mb-10">
+                <p class="text-brand-400 font-semibold text-sm tracking-widest uppercase mb-2">Support</p>
+                <h3 class="font-display text-3xl sm:text-4xl font-bold text-white">Frequently Asked Questions</h3>
+            </div>
+            <div class="max-w-3xl mx-auto space-y-0">
+                <details class="py-5 first:pt-0">
+                    <summary class="font-semibold text-white text-base flex items-center justify-between">How do I modify a booking?</summary>
+                    <p class="faq-answer mt-4 text-sm text-slate-400 leading-relaxed pr-8">Contact support or use the dashboard to request changes (subject to availability). Modifications are free up to 48 hours before the scheduled date.</p>
+                </details>
+                <details class="py-5">
+                    <summary class="font-semibold text-white text-base flex items-center justify-between">Can I cancel after confirmation?</summary>
+                    <p class="faq-answer mt-4 text-sm text-slate-400 leading-relaxed pr-8">Yes, within the cancellation window. Check your booking details for the exact policy. Full refund is available for cancellations made 72+ hours in advance.</p>
+                </details>
+                <details class="py-5">
+                    <summary class="font-semibold text-white text-base flex items-center justify-between">What payment methods are accepted?</summary>
+                    <p class="faq-answer mt-4 text-sm text-slate-400 leading-relaxed pr-8">We accept all major credit/debit cards, bank transfers, and popular digital wallets. All transactions are secured with 256-bit encryption.</p>
+                </details>
+                <details class="py-5 last:pb-0">
+                    <summary class="font-semibold text-white text-base flex items-center justify-between">How do I contact support?</summary>
+                    <p class="faq-answer mt-4 text-sm text-slate-400 leading-relaxed pr-8">Reach us via the in-app chat, email support@tourismhub.com, or call our 24/7 hotline. Average response time is under 15 minutes.</p>
+                </details>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-12 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                    <i class="fas fa-compass text-white text-xs"></i>
+                </div>
+                <span class="text-sm font-bold text-white">Tourism<span class="text-brand-400">Hub</span></span>
+            </div>
+            <p class="text-xs text-slate-600">Tourism Management System &bull; Final Year Project &bull; Saurab Basnet</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        // Helper: status badge HTML
+        function statusBadge(status) {
+            const s = (status || '').toLowerCase();
+            let cls = 'badge-confirmed';
+            let icon = 'fa-circle-check';
+            if (s.includes('pending')) { cls = 'badge-pending'; icon = 'fa-clock'; }
+            else if (s.includes('cancel')) { cls = 'badge-cancelled'; icon = 'fa-circle-xmark'; }
+            return `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${cls}"><i class="fas ${icon} text-[10px]"></i>${status}</span>`;
+        }
+
+        // Helper: type icon HTML
+        function typeIcon(type) {
+            const t = (type || '').toLowerCase();
+            if (t.includes('package') || t.includes('tour')) {
+                return `<div class="type-icon bg-brand-500/15 border border-brand-500/20 text-brand-400"><i class="fas fa-suitcase-rolling text-sm"></i></div>`;
+            }
+            if (t.includes('hotel') || t.includes('room')) {
+                return `<div class="type-icon bg-sky-500/15 border border-sky-500/20 text-sky-400"><i class="fas fa-hotel text-sm"></i></div>`;
+            }
+            return `<div class="type-icon bg-violet-500/15 border border-violet-500/20 text-violet-400"><i class="fas fa-ticket text-sm"></i></div>`;
+        }
+
+        // Empty state HTML
+        function emptyState(container, message) {
+            container.innerHTML = `
+                <div class="empty-state text-center py-16 px-6">
+                    <i class="fas fa-ticket text-4xl text-slate-700 mb-4 block"></i>
+                    <p class="text-slate-500 text-sm">${message}</p>
+                    <a href="index.html" class="inline-flex items-center gap-2 mt-6 btn-ghost text-brand-400 text-sm font-medium px-5 py-2.5 rounded-xl">
+                        <i class="fas fa-compass text-xs"></i> Explore Packages
+                    </a>
+                </div>
+            `;
+        }
+
+        async function loadBookings() {
+            try {
+                const res = await fetch(`${API_BASE}/bookings/my`, { headers: { Authorization: `Bearer ${token}` } });
+                const data = await res.json();
+                const table = document.getElementById('bookings-table');
+                const cards = document.getElementById('bookings-cards');
+                const upcoming = document.getElementById('upcoming-bookings');
+
+                if (!data || !data.length) {
+                    emptyState(table.parentElement, 'No bookings found yet.');
+                    cards.innerHTML = '';
+                    upcoming.innerHTML = `
+                        <div class="text-center py-10">
+                            <i class="fas fa-calendar-xmark text-3xl text-slate-700 mb-3 block"></i>
+                            <p class="text-slate-500 text-sm">No upcoming trips</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Desktop table rows
+                table.innerHTML = data.map(b => `
+                    <tr class="booking-row border-b border-white/5 last:border-0">
+                        <td class="p-6">
+                            <div class="flex items-center gap-3">
+                                ${typeIcon(b.type)}
+                                <span class="font-medium text-white text-sm">${(b.type || '').toUpperCase()}</span>
+                            </div>
+                        </td>
+                        <td class="p-6 text-sm text-slate-300">${b.itemDetails.title || b.itemDetails.name || 'N/A'}</td>
+                        <td class="p-6 text-sm text-slate-500">${b.bookingDate ? new Date(b.bookingDate).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }) : 'N/A'}</td>
+                        <td class="p-6">${statusBadge(b.status)}</td>
+                    </tr>
+                `).join('');
+
+                // Mobile cards
+                cards.innerHTML = data.map(b => `
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2.5">
+                                ${typeIcon(b.type)}
+                                <span class="font-medium text-white text-sm">${(b.type || '').toUpperCase()}</span>
+                            </div>
+                            ${statusBadge(b.status)}
+                        </div>
+                        <p class="text-sm text-slate-300 mb-1">${b.itemDetails.title || b.itemDetails.name || 'N/A'}</p>
+                        <p class="text-xs text-slate-600"><i class="fas fa-calendar-days mr-1"></i>${b.bookingDate ? new Date(b.bookingDate).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }) : 'N/A'}</p>
+                    </div>
+                `).join('');
+
+                // Upcoming trips (confirmed or pending)
+                const upcomingData = data.filter(b => {
+                    const s = (b.status || '').toLowerCase();
+                    return s.includes('confirm') || s.includes('pending');
+                });
+                if (upcomingData.length) {
+                    upcoming.innerHTML = upcomingData.map(b => `
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/5">
+                            ${typeIcon(b.type)}
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-semibold text-white truncate">${b.itemDetails.title || b.itemDetails.name || 'N/A'}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">${b.bookingDate ? new Date(b.bookingDate).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }) : 'TBD'}</p>
+                            </div>
+                            ${statusBadge(b.status)}
+                        </div>
+                    `).join('');
+                } else {
+                    upcoming.innerHTML = `
+                        <div class="text-center py-10">
+                            <i class="fas fa-calendar-xmark text-3xl text-slate-700 mb-3 block"></i>
+                            <p class="text-slate-500 text-sm">No upcoming trips</p>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                emptyState(document.getElementById('bookings-table').parentElement, 'Failed to load bookings. Please try again.');
+            }
+        }
+
+        loadBookings();
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
